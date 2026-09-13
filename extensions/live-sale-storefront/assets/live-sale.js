@@ -22,10 +22,17 @@ class LorveLiveSale extends HTMLElement {
       if (!card) return;
       const original = card.querySelector('[data-original-price]');
       const sale = card.querySelector('[data-sale-price]');
+      const discountBadge = card.querySelector('[data-discount-badge]');
       const sku = card.querySelector('[data-sku]');
       const input = card.querySelector('[data-variant-input]');
       if (original) original.textContent = money.format(item.originalPrice);
       if (sale) sale.textContent = money.format(item.salePrice);
+      const originalPrice = Number(item.originalPrice);
+      const salePrice = Number(item.salePrice);
+      if (discountBadge && originalPrice > salePrice && originalPrice > 0) {
+        discountBadge.textContent = `${Math.round((1 - salePrice / originalPrice) * 100)}% OFF`;
+        discountBadge.hidden = false;
+      }
       if (sku) sku.textContent = item.sku;
       if (input) input.value = variantId;
     });
@@ -42,3 +49,4 @@ class LorveLiveSale extends HTMLElement {
   }
 }
 if (!customElements.get('live-sale-timer')) customElements.define('live-sale-timer', LorveLiveSale);
+
