@@ -35,17 +35,19 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const form = await request.formData();
     const catalog = await loadEligibleCatalog(admin);
     const start = String(form.get("startsAt") || "");
+    const selectedIds = form.getAll("variantId").map(String);
+    if (selectedIds.length === 0) throw new Error("请至少选择一个直播商品。");
     const liveSession = await createLiveSession({
       shop: session.shop,
       hostId: String(form.get("hostId")),
       startsAt: start ? new Date(start) : new Date(),
       durationHours: number(form, "durationHours", 8),
       rotationMinutes: number(form, "rotationMinutes", 60),
-      batchSize: Math.min(10, Math.max(5, number(form, "batchSize", 5))),
+      batchSize: selectedIds.length,
       discountPercent: Math.min(70, Math.max(1, number(form, "discountPercent", 20))),
       priceCap: number(form, "priceCap", 150),
       minInventory: Math.max(1, number(form, "minInventory", 1)),
-      selectedIds: form.getAll("variantId").map(String),
+      selectedIds,
       catalog,
     });
     const metaobject = await publishLiveSession(admin, liveSession);
@@ -64,9 +66,16 @@ export default function Dashboard() {
   const navigation = useNavigation();
   const app = useAppBridge();
   const [selected, setSelected] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
   const [priceCap, setPriceCap] = useState(150);
   const [minInventory, setMinInventory] = useState(1);
   const eligible = useMemo(() => catalog.filter((item) => item.inventory >= minInventory && item.price <= priceCap), [catalog, minInventory, priceCap]);
+  const visible = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return eligible;
+    return eligible.filter((item) => `${item.productTitle} ${item.variantTitle} ${item.sku}`.toLowerCase().includes(term));
+  }, [eligible, query]);
+  const selectedProducts = useMemo(() => catalog.filter((item) => selected.includes(item.variantId)), [catalog, selected]);
 
   useEffect(() => {
     if (result?.message) app.toast.show(result.message, { isError: !result.ok });
@@ -75,64 +84,61 @@ export default function Dashboard() {
   const localStart = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
   return (
-    <s-page heading="LORVE Live Sale Control">
+    <s-page heading="LORVE LIVE SALE CONTROL">
       <s-button slot="primary-action" href="/app/history">查看场次记录</s-button>
       <style>{styles}</style>
-      <div className="hero">
-        <div><span className="eyebrow">CONNECTED · {shop}</span><h2>把直播中的商品，变成首页限时特价。</h2><p>人工锁定主播主推款，系统仅在库存、价格和高价品比例范围内补足。倒计时结束后自动停止展示。</p></div>
-        <div className="health"><b>{catalog.length}</b><span>ACTIVE VARIANTS</span></div>
-        <div className="health good"><b>{catalog.filter((v) => v.inventory > 0).length}</b><span>IN STOCK</span></div>
+      <div className="statusBar">
+        <div className="connection"><i /><span>已连接</span><b>{shop}</b></div>
+        <div className="metrics"><span><b>{catalog.length}</b> 个商品变体</span><span><b>{catalog.filter((v) => v.inventory > 0).length}</b> 个有库存</span></div>
       </div>
       {result && <div className={result.ok ? "notice success" : "notice error"}>{result.message}</div>}
       <Form method="post">
-        <div className="layout">
-          <main>
-            <section className="panel">
-              <div className="sectionHead"><div><span>01</span><h3>主播与场次</h3></div><small>一场默认 8 小时</small></div>
+        {selected.map((id) => <input key={id} type="hidden" name="variantId" value={id} />)}
+        <div className="workspace">
+          <main className="mainColumn">
+            <section className="card">
+              <div className="cardHead"><div><h2>场次设置</h2><p>选择主播并安排直播时间</p></div></div>
               <div className="fields four">
                 <label>主播<select name="hostId" defaultValue={hosts[0]?.id}>{hosts.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
                 <label>开始时间<input name="startsAt" type="datetime-local" defaultValue={localStart} /></label>
-                <label>持续时间<input name="durationHours" type="number" min="1" max="24" defaultValue="8" /></label>
-                <label>轮换间隔<input name="rotationMinutes" type="number" min="15" step="15" defaultValue="60" /></label>
+                <label>持续时间（小时）<input name="durationHours" type="number" min="1" max="24" defaultValue="8" /></label>
+                <label>轮换间隔（分钟）<input name="rotationMinutes" type="number" min="15" step="15" defaultValue="60" /></label>
               </div>
             </section>
-            <section className="panel">
-              <div className="sectionHead"><div><span>02</span><h3>选品护栏</h3></div><small>系统不会完全随机</small></div>
-              <div className="fields four">
-                <label>每批商品<input name="batchSize" type="number" min="5" max="10" defaultValue="5" /></label>
+            <section className="card">
+              <div className="cardHead"><div><h2>销售规则</h2><p>规则只用于过滤候选商品，不限制最终选择数量</p></div></div>
+              <div className="fields three">
                 <label>折扣比例<input name="discountPercent" type="number" min="1" max="70" defaultValue="20" /></label>
-                <label>单价上限<input name="priceCap" type="number" min="1" value={priceCap} onChange={(e) => setPriceCap(Number(e.target.value))} /></label>
-                <label>最低库存<input name="minInventory" type="number" min="1" value={minInventory} onChange={(e) => setMinInventory(Number(e.target.value))} /></label>
+                <label>单价上限<input name="priceCap" type="number" min="1" value={priceCap} onChange={(e) => setPriceCap(Number(e.currentTarget.value))} /></label>
+                <label>最低库存<input name="minInventory" type="number" min="1" value={minInventory} onChange={(e) => setMinInventory(Number(e.currentTarget.value))} /></label>
               </div>
-              <p className="rule">固定规则：零库存剔除 · 高价品最多占 20% · SKU 去重 · 人工选择优先并锁定 · 系统按库存与价格评分补足</p>
             </section>
-            <section className="panel products">
-              <div className="sectionHead"><div><span>03</span><h3>选择主播主推商品</h3></div><small>{selected.length} 已锁定 / {eligible.length} 符合规则</small></div>
-              {eligible.length === 0 ? <div className="empty">当前没有符合规则且有库存的 SKU。</div> : <div className="productGrid">{eligible.map((item) => {
+            <section className="card productCard">
+              <div className="cardHead productHead"><div><h2>直播商品</h2><p>按商品名或 SKU 查找，选择数量不限</p></div><span className="count">已选 {selected.length}</span></div>
+              <div className="toolbar"><input aria-label="搜索商品" type="search" placeholder="搜索商品名或 SKU" value={query} onChange={(e) => setQuery(e.currentTarget.value)} /><button type="button" onClick={() => setSelected((current) => [...new Set([...current, ...visible.map((item) => item.variantId)])])}>全选当前结果</button><button type="button" onClick={() => setSelected([])}>清空</button></div>
+              {visible.length === 0 ? <div className="empty">没有符合当前规则的商品。</div> : <div className="productList">{visible.map((item) => {
                 const checked = selected.includes(item.variantId);
-                return <label className={`product ${checked ? "selected" : ""}`} key={item.variantId}>
-                  <input type="checkbox" name="variantId" value={item.variantId} checked={checked} onChange={() => toggle(item.variantId)} />
+                return <label className={`productRow ${checked ? "selected" : ""}`} key={item.variantId}>
+                  <input type="checkbox" checked={checked} onChange={() => toggle(item.variantId)} />
                   <div className="thumb">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : <span>LORVE</span>}</div>
-                  <div><b>{item.productTitle}</b><small>{item.variantTitle}</small><small>SKU {item.sku}</small></div>
-                  <div className="price"><b>${item.price.toFixed(2)}</b><small>{item.inventory} in stock</small></div>
+                  <div className="productInfo"><b>{item.productTitle}</b><small>{item.variantTitle} · SKU {item.sku}</small></div>
+                  <div className="stock">{item.inventory} 件库存</div><div className="price">${item.price.toFixed(2)}</div>
                 </label>;
               })}</div>}
             </section>
           </main>
-          <aside className="summary panel">
-            <span className="eyebrow">PUBLISH CHECK</span><h3>上线前确认</h3>
-            <ol><li>选择主播和时间</li><li>人工锁定主推 SKU</li><li>系统按护栏补足 5–10 件</li><li>同步首页区块和折扣配置</li></ol>
-            <div className="summaryStat"><span>人工锁定</span><b>{selected.length}</b></div><div className="summaryStat"><span>系统可补选</span><b>{Math.max(eligible.length - selected.length, 0)}</b></div>
-            <button className="publish" type="submit" disabled={navigation.state !== "idle"}>{navigation.state === "submitting" ? "正在发布…" : "创建并发布 LIVE SALE"}</button>
-            <p className="fine">发布只更新 LORVE LIVE SALE 数据，不改商品原价。折扣由专用 Function 限定到入选 variant。</p>
+          <aside className="card selectionPanel">
+            <div className="cardHead"><div><h2>已选商品</h2><p>{selected.length === 0 ? "还没有选择商品" : `共 ${selected.length} 个商品`}</p></div></div>
+            <div className="selectedList">{selectedProducts.length === 0 ? <div className="selectionEmpty">从左侧列表选择本场直播商品</div> : selectedProducts.map((item) => <div className="selectedItem" key={item.variantId}><div className="miniThumb">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : null}</div><div><b>{item.productTitle}</b><small>SKU {item.sku}</small></div><button type="button" aria-label={`移除 ${item.productTitle}`} onClick={() => toggle(item.variantId)}>×</button></div>)}</div>
+            <div className="publishArea"><div className="total"><span>发布商品</span><b>{selected.length}</b></div><button className="publish" type="submit" disabled={navigation.state !== "idle" || selected.length === 0}>{navigation.state === "submitting" ? "正在发布…" : "发布 LIVE SALE"}</button><p>发布后首页区块将读取本场商品和结束时间。商品后台原价不会被修改。</p></div>
           </aside>
         </div>
       </Form>
-      <section className="panel recent"><div className="sectionHead"><div><span>04</span><h3>最近场次</h3></div></div>{recentSessions.length === 0 ? <div className="empty">尚无场次。完成上面的设置即可创建第一场。</div> : recentSessions.map((session) => <div className="sessionRow" key={session.id}><b>{session.title}</b><span>{session.status}</span><span>{session.products.length} SKU</span><span>{new Date(session.startsAt).toLocaleString()}</span></div>)}</section>
+      <section className="card recent"><div className="cardHead"><div><h2>最近场次</h2><p>最近创建的直播销售场次</p></div></div>{recentSessions.length === 0 ? <div className="empty">尚无场次。</div> : recentSessions.map((session) => <div className="sessionRow" key={session.id}><b>{session.title}</b><span>{session.status}</span><span>{session.products.length} 个商品</span><span>{new Date(session.startsAt).toLocaleString()}</span></div>)}</section>
     </s-page>
   );
 }
 
-const styles = `:root{--ink:#111;--paper:#f5f3ef;--gold:#d8b24b;--line:#ddd9d0}*{box-sizing:border-box}.hero{background:#111;color:#fff;padding:28px 32px;display:grid;grid-template-columns:1fr 130px 130px;gap:24px;align-items:center;margin-bottom:18px}.hero h2{font-size:28px;margin:7px 0}.hero p{color:#bbb;max-width:720px;margin:0}.eyebrow{font-size:11px;letter-spacing:1.5px;color:#aa8b37}.health{border-left:1px solid #444;padding-left:20px}.health b{font-size:30px;display:block}.health span{font-size:10px;color:#aaa}.health.good b{color:#d8b24b}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px}.panel{border:1px solid var(--line);background:#fff;padding:22px;margin-bottom:18px}.sectionHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.sectionHead>div{display:flex;align-items:center;gap:10px}.sectionHead span{background:#111;color:#fff;width:28px;height:28px;display:grid;place-items:center;font-size:11px}.sectionHead h3{margin:0;font-size:18px}.sectionHead small{color:#777}.fields{display:grid;gap:12px}.fields.four{grid-template-columns:repeat(4,1fr)}label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}input,select{width:100%;margin-top:7px;border:1px solid #bbb;padding:11px;background:white;font:inherit}.rule,.fine{font-size:12px;color:#666;line-height:1.5}.rule{background:var(--paper);padding:10px;margin:14px 0 0}.productGrid{display:grid;gap:8px}.product{display:grid;grid-template-columns:24px 58px 1fr 110px;gap:12px;align-items:center;border:1px solid var(--line);padding:10px;text-transform:none;letter-spacing:0;cursor:pointer}.product.selected{border:2px solid var(--ink);background:#faf8f1}.product input{margin:0;width:16px}.thumb{width:58px;height:58px;background:#f2f2f2;display:grid;place-items:center;overflow:hidden;font-size:10px}.thumb img{width:100%;height:100%;object-fit:cover}.product small{display:block;color:#777;margin-top:3px}.price{text-align:right}.summary{height:max-content;position:sticky;top:18px;background:#111;color:white}.summary h3{font-size:24px;margin:8px 0}.summary ol{padding-left:20px;color:#bbb;line-height:2}.summaryStat{display:flex;justify-content:space-between;border-top:1px solid #333;padding:13px 0}.publish{border:0;background:var(--gold);color:#111;width:100%;padding:15px;font-weight:800;cursor:pointer}.publish:disabled{opacity:.6}.summary .fine{color:#888}.notice{padding:13px 16px;margin-bottom:16px}.success{background:#e7f5ec;color:#145b2f}.error{background:#fdebea;color:#8d1b14}.empty{padding:28px;text-align:center;background:var(--paper);color:#777}.sessionRow{display:grid;grid-template-columns:2fr 1fr 1fr 2fr;padding:12px 0;border-top:1px solid var(--line);font-size:13px}@media(max-width:900px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.fields.four{grid-template-columns:1fr 1fr}.summary{position:static}.product{grid-template-columns:20px 50px 1fr}.product .price{grid-column:3;text-align:left}}`;
+const styles = `:root{--text:#202223;--muted:#6d7175;--line:#e1e3e5;--surface:#fff;--soft:#f6f6f7;--accent:#303030}*{box-sizing:border-box}.statusBar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 16px;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px}.connection,.metrics{display:flex;align-items:center;gap:10px}.connection i{width:8px;height:8px;border-radius:50%;background:#29845a}.connection span,.metrics span{color:var(--muted);font-size:13px}.connection b{font-size:13px}.metrics{gap:24px}.metrics b{color:var(--text);font-size:16px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.mainColumn{min-width:0}.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}.cardHead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.cardHead h2{font-size:16px;line-height:1.3;margin:0;color:var(--text)}.cardHead p{font-size:13px;color:var(--muted);margin:4px 0 0}.fields{display:grid;gap:14px}.fields.four{grid-template-columns:repeat(4,minmax(0,1fr))}.fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}label{font-size:13px;font-weight:600;color:var(--text)}input,select{width:100%;margin-top:7px;border:1px solid #c9cccf;border-radius:7px;padding:10px 11px;background:#fff;color:var(--text);font:inherit;outline:none}input:focus,select:focus{border-color:#458fff;box-shadow:0 0 0 1px #458fff}.count{font-size:12px;font-weight:600;background:#eaf4ff;color:#005bd3;padding:5px 9px;border-radius:999px}.toolbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:12px}.toolbar input{margin:0}.toolbar button,.selectedItem button{border:1px solid #c9cccf;background:#fff;border-radius:7px;padding:9px 12px;cursor:pointer;color:var(--text)}.productList{border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:560px;overflow-y:auto}.productRow{display:grid;grid-template-columns:22px 48px minmax(0,1fr) 90px 80px;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;text-transform:none;letter-spacing:0}.productRow:last-child{border-bottom:0}.productRow:hover{background:#fafafa}.productRow.selected{background:#f1f7fe}.productRow input{width:16px;height:16px;margin:0}.thumb,.miniThumb{background:var(--soft);border-radius:6px;overflow:hidden;display:grid;place-items:center}.thumb{width:48px;height:48px;font-size:9px}.thumb img,.miniThumb img{width:100%;height:100%;object-fit:cover}.productInfo{min-width:0}.productInfo b,.selectedItem b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.productInfo small,.selectedItem small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.stock,.price{font-size:13px;text-align:right;font-weight:500}.selectionPanel{position:sticky;top:16px;padding:0;overflow:hidden}.selectionPanel .cardHead{padding:20px 20px 0}.selectedList{max-height:460px;overflow-y:auto;padding:0 12px}.selectionEmpty{color:var(--muted);font-size:13px;text-align:center;padding:42px 12px}.selectedItem{display:grid;grid-template-columns:40px minmax(0,1fr) 32px;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--line)}.miniThumb{width:40px;height:40px}.selectedItem button{font-size:20px;padding:0;width:30px;height:30px;line-height:1}.publishArea{border-top:1px solid var(--line);background:var(--soft);padding:16px 20px}.total{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px}.total b{font-size:18px}.publish{width:100%;border:0;border-radius:7px;background:var(--accent);color:#fff;padding:12px 16px;font-weight:650;cursor:pointer}.publish:disabled{opacity:.45;cursor:not-allowed}.publishArea p{font-size:11px;line-height:1.45;color:var(--muted);margin:12px 0 0}.notice{padding:12px 14px;margin-bottom:16px;border-radius:8px;font-size:13px}.success{background:#e9f6ee;color:#0c5132}.error{background:#fff0f0;color:#8e1f0b}.empty{padding:36px;text-align:center;background:var(--soft);color:var(--muted);font-size:13px;border-radius:8px}.recent{margin-top:4px}.sessionRow{display:grid;grid-template-columns:2fr 1fr 1fr 2fr;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.sessionRow b{color:var(--text)}@media(max-width:1050px){.workspace{grid-template-columns:1fr}.selectionPanel{position:static}.fields.four{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.statusBar,.metrics{align-items:flex-start}.statusBar{flex-direction:column}.fields.four,.fields.three{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.productRow{grid-template-columns:22px 44px 1fr}.stock,.price{grid-column:3;text-align:left}.metrics{flex-wrap:wrap}}`;
 
 export const headers: HeadersFunction = (args) => boundary.headers(args);

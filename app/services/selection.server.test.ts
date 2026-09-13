@@ -22,4 +22,18 @@ describe("buildSelection", () => {
     expect(result.some((item) => item.variantId === "v11")).toBe(false);
     expect(result.every((item) => item.salePrice === Number((item.price * 0.8).toFixed(2)))).toBe(true);
   });
+
+  it("keeps every manually selected in-stock SKU without a quantity ceiling", () => {
+    const manualIds = catalog.slice(0, 10).map((item) => item.variantId);
+    const result = buildSelection(catalog, manualIds, { batchSize: manualIds.length, priceCap: 60, minInventory: 1, discountPercent: 20, maxHighPriceShare: 0.2 });
+    expect(result).toHaveLength(10);
+    expect(result.every((item) => item.locked && item.source === "MANUAL")).toBe(true);
+  });
+
+  it("keeps every manually selected SKU without a maximum batch size", () => {
+    const selectedIds = catalog.slice(0, 9).map((item) => item.variantId);
+    const result = buildSelection(catalog, selectedIds, { batchSize: selectedIds.length, priceCap: 150, minInventory: 1, discountPercent: 20, maxHighPriceShare: 0.2 });
+    expect(result).toHaveLength(9);
+    expect(result.every((item) => item.locked && item.source === "MANUAL")).toBe(true);
+  });
 });

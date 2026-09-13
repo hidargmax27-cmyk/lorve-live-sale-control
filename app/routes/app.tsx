@@ -18,7 +18,7 @@ export default function App() {
   return (
     <AppProvider embedded apiKey={apiKey}>
       <s-app-nav>
-        <s-link href="/app">Live Sale 控制台</s-link>
+        <s-link href="/app">LORVE LIVE SALE CONTROL</s-link>
         <s-link href="/app/history">场次记录</s-link>
       </s-app-nav>
       <Outlet />

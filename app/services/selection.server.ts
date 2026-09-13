@@ -33,15 +33,16 @@ export function buildSelection(
   const manualSet = new Set(manualVariantIds);
   const productMap = new Map<string, CatalogVariant>();
   for (const item of [...catalog.filter((entry) => manualSet.has(entry.variantId)), ...catalog]) {
-    if (!productMap.has(item.productId)) productMap.set(item.productId, item);
+    const uniqueKey = item.sku === "NO-SKU" ? item.variantId : item.sku;
+    if (!productMap.has(uniqueKey)) productMap.set(uniqueKey, item);
   }
   const deduped = [...productMap.values()];
   const eligible = deduped.filter(
     (item) => item.inventory >= policy.minInventory && item.price <= policy.priceCap,
   );
-  const manual = eligible
+  const manual = deduped
+    .filter((item) => item.inventory >= policy.minInventory)
     .filter((item) => manualSet.has(item.variantId))
-    .slice(0, policy.batchSize)
     .map((item) => ({
       ...item,
       source: "MANUAL" as const,
@@ -55,7 +56,7 @@ export function buildSelection(
   if (remaining <= 0) return manual;
 
   const highThreshold = policy.priceCap * 0.75;
-  const maxHigh = Math.floor(policy.batchSize * policy.maxHighPriceShare);
+  const maxHigh = Math.max(1, Math.floor(policy.batchSize * policy.maxHighPriceShare));
   let highUsed = manual.filter((item) => item.price > highThreshold).length;
   const ranked = eligible
     .filter((item) => !manualSet.has(item.variantId))

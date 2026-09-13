@@ -8,7 +8,7 @@
       <div class="lorve-live__countdown" role="timer" aria-live="polite"><span><b data-hours>00</b><small>{{ 'live_sale.hours' | t }}</small></span><em>:</em><span><b data-minutes>00</b><small>{{ 'live_sale.minutes' | t }}</small></span><em>:</em><span><b data-seconds>00</b><small>{{ 'live_sale.seconds' | t }}</small></span></div>
     </div>
     <div class="lorve-live__grid">
-      {% for product in live_sale.products.value limit: 10 %}
+      {% for product in live_sale.products.value %}
         {% assign variant = product.selected_or_first_available_variant %}
         <article class="lorve-live__card" data-product-id="{{ product.id }}">
           <a href="{{ product.url }}"><div class="lorve-live__media">{% if product.featured_image %}{{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360,540,720,900', alt: product.title }}{% endif %}<span>{{ 'live_sale.badge' | t }}</span></div><h3>{{ product.title }}</h3></a>
