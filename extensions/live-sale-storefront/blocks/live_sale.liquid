@@ -1,0 +1,27 @@
+{{ 'live-sale.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'live-sale.js' | asset_url }}" defer="defer"></script>
+{% assign live_sale = shop.metaobjects['$app:live_session']['current-live-sale'] %}
+{% if live_sale and live_sale.status.value == 'LIVE' %}
+  <live-sale-timer class="lorve-live" data-starts-at="{{ live_sale.starts_at.value }}" data-ends-at="{{ live_sale.ends_at.value }}">
+    <div class="lorve-live__head">
+      <div><span class="lorve-live__eyebrow"><i></i>{{ 'live_sale.live_now' | t }} · {{ live_sale.host_name.value }}</span><h2>{{ block.settings.heading | default: live_sale.title.value }}</h2><p>{{ block.settings.subheading }}</p></div>
+      <div class="lorve-live__countdown" role="timer" aria-live="polite"><span><b data-hours>00</b><small>{{ 'live_sale.hours' | t }}</small></span><em>:</em><span><b data-minutes>00</b><small>{{ 'live_sale.minutes' | t }}</small></span><em>:</em><span><b data-seconds>00</b><small>{{ 'live_sale.seconds' | t }}</small></span></div>
+    </div>
+    <div class="lorve-live__grid">
+      {% for product in live_sale.products.value limit: 10 %}
+        {% assign variant = product.selected_or_first_available_variant %}
+        <article class="lorve-live__card" data-product-id="{{ product.id }}">
+          <a href="{{ product.url }}"><div class="lorve-live__media">{% if product.featured_image %}{{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360,540,720,900', alt: product.title }}{% endif %}<span>{{ 'live_sale.badge' | t }}</span></div><h3>{{ product.title }}</h3></a>
+          <div class="lorve-live__price"><s data-original-price>{{ variant.price | money }}</s><b data-sale-price>{{ variant.price | money }}</b></div><small>SKU <span data-sku>{{ variant.sku }}</span></small>
+          <form method="post" action="{{ routes.cart_add_url }}"><input data-variant-input type="hidden" name="id" value="{{ variant.id }}"><input type="hidden" name="quantity" value="1"><button type="submit" {% unless variant.available %}disabled{% endunless %}>{{ 'live_sale.add_to_cart' | t }}</button></form>
+        </article>
+      {% endfor %}
+    </div>
+    <script type="application/json" data-live-config>{{ live_sale.product_config.value | json }}</script>
+  </live-sale-timer>
+{% elsif request.design_mode %}
+  <div class="lorve-live lorve-live--empty"><h2>{{ 'live_sale.preview_heading' | t }}</h2><p>{{ 'live_sale.preview_body' | t }}</p></div>
+{% endif %}
+{% schema %}
+{"name":"LORVE Live Sale","target":"section","settings":[{"type":"text","id":"heading","label":"t:settings.heading","default":"LIVE SALE"},{"type":"text","id":"subheading","label":"t:settings.subheading","default":"t:settings.subheading_default"}]}
+{% endschema %}

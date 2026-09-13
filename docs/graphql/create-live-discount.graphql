@@ -1,0 +1,3 @@
+mutation CreateLiveSaleDiscount($discount: DiscountAutomaticAppInput!) {
+  discountAutomaticAppCreate(automaticAppDiscount: $discount) { automaticAppDiscount { discountId title status } userErrors { field message code } }
+}

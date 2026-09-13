@@ -1,0 +1,6 @@
+query LiveSaleCatalog($cursor: String) {
+  products(first: 100, after: $cursor, query: "status:active") {
+    pageInfo { hasNextPage endCursor }
+    nodes { id title handle featuredImage { url altText } variants(first: 100) { nodes { id title sku price inventoryQuantity } } }
+  }
+}

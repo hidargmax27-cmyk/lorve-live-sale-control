@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider   = "prisma-client"
+  output     = "../app/generated/prisma"
+  runtime    = "cloudflare"
+  engineType = "client"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+enum LiveStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  PAUSED
+  ENDED
+}
+
+enum SelectionMode {
+  MANUAL
+  HYBRID
+  ASSISTED
+}
+
+enum SelectionSource {
+  MANUAL
+  RECOMMENDED
+  AUTO_FILL
+}
+
+model Host {
+  id                     String        @id @default(cuid())
+  name                   String        @unique
+  slug                   String        @unique
+  active                 Boolean       @default(true)
+  defaultDiscountPercent Int           @default(20)
+  defaultPriceCap        Float         @default(150)
+  sessions               LiveSession[]
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+}
+
+model LiveSession {
+  id                String        @id @default(cuid())
+  shop              String
+  title             String
+  hostId            String
+  host              Host          @relation(fields: [hostId], references: [id])
+  status            LiveStatus    @default(DRAFT)
+  startsAt          DateTime
+  endsAt            DateTime
+  durationHours     Int           @default(8)
+  rotationMinutes   Int           @default(60)
+  batchSize         Int           @default(5)
+  selectionMode     SelectionMode @default(HYBRID)
+  discountPercent   Int           @default(20)
+  priceCap          Float         @default(150)
+  minInventory      Int           @default(1)
+  maxHighPriceShare Float         @default(0.2)
+  currentRotation   Int           @default(0)
+  lastRotatedAt     DateTime?
+  shopifyDiscountId String?
+  products          LiveProduct[]
+  rotations         RotationLog[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([shop, status])
+  @@index([startsAt, endsAt])
+}
+
+model LiveProduct {
+  id               String          @id @default(cuid())
+  sessionId        String
+  session          LiveSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  shopifyProductId String
+  shopifyVariantId String
+  productHandle    String
+  sku              String
+  title            String
+  variantTitle     String
+  imageUrl         String?
+  price            Float
+  salePrice        Float
+  inventory        Int
+  position         Int
+  source           SelectionSource
+  locked           Boolean         @default(false)
+  active           Boolean         @default(true)
+  score            Float           @default(0)
+  reason           String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([sessionId, shopifyVariantId])
+  @@index([sessionId, active, position])
+  @@index([shopifyVariantId])
+}
+
+model RotationLog {
+  id                 String      @id @default(cuid())
+  sessionId          String
+  session            LiveSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  rotationNumber     Int
+  selectedVariantIds String
+  trigger            String
+  createdAt          DateTime    @default(now())
+
+  @@index([sessionId, createdAt])
+}

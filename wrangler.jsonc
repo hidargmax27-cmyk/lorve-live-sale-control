@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lorve-live-sale-control",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-09-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lorve-live-sale-control-db",
+      "database_id": "3d1182af-dde5-4ab5-88cf-b6188baa949d",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

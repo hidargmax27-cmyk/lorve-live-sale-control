@@ -1,0 +1,78 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "e0cedc3f924dc142e2a4adaf047d7322"
+application_url = "https://lorve-live-sale-control.lorve-chain-persona-public.workers.dev"
+embedded = true
+name = "LORVE Live Sale Control"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_products,read_inventory,read_locations,read_metaobjects,write_metaobjects,read_discounts,write_discounts,read_orders"
+optional_scopes = [ ]
+use_legacy_install_flow = false
+
+[metaobjects.app.live_session]
+name = "LORVE Live Sale Session"
+description = "The currently published livestream sale shown by the theme app block"
+
+  [metaobjects.app.live_session.access]
+  admin = "merchant_read_write"
+  storefront = "public_read"
+
+[metaobjects.app.live_session.fields.title]
+name = "Title"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.live_session.fields.host_name]
+name = "Host name"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.live_session.fields.status]
+name = "Status"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.live_session.fields.starts_at]
+name = "Starts at"
+type = "date_time"
+required = true
+
+[metaobjects.app.live_session.fields.ends_at]
+name = "Ends at"
+type = "date_time"
+required = true
+
+[metaobjects.app.live_session.fields.rotation_minutes]
+name = "Rotation minutes"
+type = "number_integer"
+required = true
+
+[metaobjects.app.live_session.fields.products]
+name = "Products"
+type = "list.product_reference"
+required = true
+
+[metaobjects.app.live_session.fields.product_config]
+name = "Variant and pricing configuration"
+type = "json"
+required = true
+
+[webhooks]
+api_version = "2026-07"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+[auth]
+redirect_urls = [
+  "https://lorve-live-sale-control.lorve-chain-persona-public.workers.dev/auth/callback",
+  "https://lorve-live-sale-control.lorve-chain-persona-public.workers.dev/auth/shopify/callback",
+  "https://lorve-live-sale-control.lorve-chain-persona-public.workers.dev/api/auth/callback"
+]

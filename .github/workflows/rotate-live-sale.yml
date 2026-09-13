@@ -1,0 +1,19 @@
+name: Rotate LORVE live sale
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger protected rotation endpoint
+        env:
+          APP_URL: ${{ secrets.LORVE_APP_URL }}
+          CRON_SECRET: ${{ secrets.LORVE_CRON_SECRET }}
+        run: |
+          curl --fail-with-body --request POST "$APP_URL/api/cron/rotate" \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            --header "Content-Type: application/json"
