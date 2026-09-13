@@ -1,7 +1,7 @@
 {{ 'live-sale.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'live-sale.js' | asset_url }}" defer="defer"></script>
 {% assign live_sale = shop.metaobjects['$app:live_session']['current-live-sale'] %}
-{% if live_sale and live_sale.status.value == 'LIVE' %}
+{% if collection.handle == 'all' and live_sale and live_sale.status.value == 'LIVE' %}
   <live-sale-timer class="lorve-live" data-starts-at="{{ live_sale.starts_at.value }}" data-ends-at="{{ live_sale.ends_at.value }}">
     <div class="lorve-live__head">
       <div><span class="lorve-live__eyebrow"><i></i>{{ 'live_sale.live_now' | t }} · {{ live_sale.host_name.value }}</span><h2>{{ block.settings.heading | default: live_sale.title.value }}</h2><p>{{ block.settings.subheading }}</p></div>
@@ -19,7 +19,7 @@
     </div>
     <script type="application/json" data-live-config>{{ live_sale.product_config.value | json }}</script>
   </live-sale-timer>
-{% elsif request.design_mode %}
+{% elsif collection.handle == 'all' and request.design_mode %}
   <div class="lorve-live lorve-live--empty"><h2>{{ 'live_sale.preview_heading' | t }}</h2><p>{{ 'live_sale.preview_body' | t }}</p></div>
 {% endif %}
 {% schema %}
