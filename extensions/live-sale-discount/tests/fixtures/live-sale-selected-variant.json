@@ -4,14 +4,15 @@
     "target": "cart.lines.discounts.generate.run",
     "input": {
       "cart": {
+        "buyerIdentity": null,
         "lines": [
-          { "id": "gid://shopify/CartLine/live", "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/123" } },
-          { "id": "gid://shopify/CartLine/regular", "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/999" } }
+          { "id": "gid://shopify/CartLine/live", "quantity": 1, "cost": { "amountPerQuantity": { "amount": "50.00" } }, "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/123" } },
+          { "id": "gid://shopify/CartLine/regular", "quantity": 1, "cost": { "amountPerQuantity": { "amount": "40.00" } }, "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/999" } }
         ]
       },
       "discount": {
         "discountClasses": ["PRODUCT"],
-        "metafield": { "jsonValue": { "variantIds": ["gid://shopify/ProductVariant/123"], "discountPercent": 20, "message": "Tyra LIVE SALE" } }
+        "metafield": { "jsonValue": { "percentageVariantIds": ["gid://shopify/ProductVariant/123"], "discountPercent": 20, "message": "Tyra LIVE SALE" } }
       }
     },
     "output": {

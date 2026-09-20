@@ -5,6 +5,7 @@ declare namespace Cloudflare {
     SHOPIFY_API_SECRET: string;
     SHOPIFY_APP_URL: string;
     SHOPIFY_SHOP_DOMAIN: string;
+    SHOPIFY_DISCOUNT_FUNCTION_ID: string;
     SCOPES: string;
     CRON_SECRET: string;
   }

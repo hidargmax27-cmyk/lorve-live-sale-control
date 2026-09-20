@@ -56,6 +56,12 @@ enum SelectionSource {
   AUTO_FILL
 }
 
+enum OfferCampaignType {
+  LIVE_VISITOR
+  FIRST_ORDER
+  MEMBER_DAY
+}
+
 model Host {
   id                     String        @id @default(cuid())
   name                   String        @unique
@@ -69,32 +75,96 @@ model Host {
 }
 
 model LiveSession {
-  id                String        @id @default(cuid())
+  id                String         @id @default(cuid())
   shop              String
   title             String
   hostId            String
-  host              Host          @relation(fields: [hostId], references: [id])
-  status            LiveStatus    @default(DRAFT)
+  host              Host           @relation(fields: [hostId], references: [id])
+  status            LiveStatus     @default(DRAFT)
   startsAt          DateTime
   endsAt            DateTime
-  durationHours     Int           @default(8)
-  rotationMinutes   Int           @default(60)
-  batchSize         Int           @default(5)
-  selectionMode     SelectionMode @default(HYBRID)
-  discountPercent   Int           @default(20)
-  priceCap          Float         @default(150)
-  minInventory      Int           @default(1)
-  maxHighPriceShare Float         @default(0.2)
-  currentRotation   Int           @default(0)
+  durationHours     Int            @default(8)
+  rotationMinutes   Int            @default(60)
+  batchSize         Int            @default(5)
+  selectionMode     SelectionMode  @default(HYBRID)
+  discountPercent   Int            @default(20)
+  priceCap          Float          @default(150)
+  minInventory      Int            @default(1)
+  tierOnePrice      Float          @default(1)
+  tierOneSeconds    Int            @default(60)
+  tierTwoPrice      Float          @default(2)
+  tierTwoSeconds    Int            @default(300)
+  maxHighPriceShare Float          @default(0.2)
+  currentRotation   Int            @default(0)
   lastRotatedAt     DateTime?
   shopifyDiscountId String?
   products          LiveProduct[]
   rotations         RotationLog[]
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  visitorOffers     VisitorOffer[]
+  offerCampaignId   String?
+  offerCampaign     OfferCampaign? @relation(fields: [offerCampaignId], references: [id])
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   @@index([shop, status])
   @@index([startsAt, endsAt])
+}
+
+model OfferProductPolicy {
+  id                  String                 @id @default(cuid())
+  shop                String
+  shopifyProductId    String
+  shopifyVariantId    String
+  productHandle       String
+  sku                 String
+  title               String
+  variantTitle        String
+  imageUrl            String?
+  price               Float
+  inventory           Int
+  oneDollarEligible   Boolean                @default(false)
+  minimumAllowedPrice Float                  @default(1)
+  reason              String?
+  campaignProducts    OfferCampaignProduct[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  @@unique([shop, shopifyVariantId])
+  @@index([shop, oneDollarEligible])
+}
+
+model OfferCampaign {
+  id               String                 @id @default(cuid())
+  shop             String
+  name             String
+  type             OfferCampaignType
+  enabled          Boolean                @default(false)
+  startsAt         DateTime
+  endsAt           DateTime
+  fixedPrice       Float                  @default(1)
+  maxFixedQuantity Int                    @default(1)
+  discountPercent  Int                    @default(20)
+  customerTag      String?
+  products         OfferCampaignProduct[]
+  liveSessions     LiveSession[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  @@index([shop, type, enabled])
+  @@index([shop, startsAt, endsAt])
+}
+
+model OfferCampaignProduct {
+  id         String             @id @default(cuid())
+  campaignId String
+  campaign   OfferCampaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  policyId   String
+  policy     OfferProductPolicy @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  position   Int                @default(0)
+  createdAt  DateTime           @default(now())
+
+  @@unique([campaignId, policyId])
+  @@index([campaignId, position])
 }
 
 model LiveProduct {
@@ -115,6 +185,7 @@ model LiveProduct {
   source           SelectionSource
   locked           Boolean         @default(false)
   active           Boolean         @default(true)
+  offerEligible    Boolean         @default(false)
   score            Float           @default(0)
   reason           String?
   createdAt        DateTime        @default(now())
@@ -123,6 +194,26 @@ model LiveProduct {
   @@unique([sessionId, shopifyVariantId])
   @@index([sessionId, active, position])
   @@index([shopifyVariantId])
+}
+
+model VisitorOffer {
+  id                String      @id @default(cuid())
+  shop              String
+  liveSessionId     String
+  liveSession       LiveSession @relation(fields: [liveSessionId], references: [id], onDelete: Cascade)
+  visitorKeyHash    String
+  ipHash            String?
+  tierOneCode       String
+  tierOneDiscountId String
+  tierOneEndsAt     DateTime
+  tierTwoCode       String
+  tierTwoDiscountId String
+  tierTwoEndsAt     DateTime
+  createdAt         DateTime    @default(now())
+
+  @@unique([shop, liveSessionId, visitorKeyHash])
+  @@index([liveSessionId, createdAt])
+  @@index([shop, ipHash])
 }
 
 model RotationLog {

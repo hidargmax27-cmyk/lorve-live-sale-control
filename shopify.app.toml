@@ -7,7 +7,7 @@ name = "LORVE LIVE SALE CONTROL"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_products,read_inventory,read_locations,read_metaobjects,write_metaobjects,read_discounts,write_discounts,read_orders"
+scopes = "read_products,write_products,read_inventory,read_locations,read_metaobjects,write_metaobjects,read_discounts,write_discounts,read_orders,write_app_proxy,read_publications,write_publications"
 optional_scopes = [ ]
 use_legacy_install_flow = false
 
@@ -76,3 +76,8 @@ redirect_urls = [
   "https://lorve-live-sale-control.lorve-chain-persona-public.workers.dev/auth/shopify/callback",
   "https://lorve-live-sale-control.lorve-chain-persona-public.workers.dev/api/auth/callback"
 ]
+
+[app_proxy]
+url = "/api/storefront/offer"
+prefix = "apps"
+subpath = "lorve-offer"

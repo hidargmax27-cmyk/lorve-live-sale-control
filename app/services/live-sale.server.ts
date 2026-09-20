@@ -28,10 +28,28 @@ export async function createLiveSession(input: {
   discountPercent: number;
   priceCap: number;
   minInventory: number;
+  tierOnePrice: number;
+  tierOneSeconds: number;
+  tierTwoPrice: number;
+  tierTwoSeconds: number;
+  offerCampaignId?: string;
   selectedIds: string[];
   catalog: CatalogVariant[];
 }) {
   const host = await prisma.host.findUniqueOrThrow({ where: { id: input.hostId } });
+  const offerCampaign = input.offerCampaignId
+    ? await prisma.offerCampaign.findFirst({
+        where: {
+          id: input.offerCampaignId, shop: input.shop, type: "LIVE_VISITOR", enabled: true,
+          startsAt: { lte: input.startsAt }, endsAt: { gt: input.startsAt },
+        },
+        include: { products: { include: { policy: true } } },
+      })
+    : null;
+  if (input.offerCampaignId && !offerCampaign) {
+    throw new Error("所选 LIVE_VISITOR 活动未启用、已过期或不属于当前店铺。");
+  }
+  const offerVariantIds = new Set(offerCampaign?.products.map((item) => item.policy.shopifyVariantId) ?? []);
   const endsAt = new Date(input.startsAt.getTime() + input.durationHours * 60 * 60 * 1000);
   const selected = buildSelection(input.catalog, input.selectedIds, {
     batchSize: input.batchSize,
@@ -58,6 +76,11 @@ export async function createLiveSession(input: {
       discountPercent: input.discountPercent,
       priceCap: input.priceCap,
       minInventory: input.minInventory,
+      tierOnePrice: input.tierOnePrice,
+      tierOneSeconds: input.tierOneSeconds,
+      tierTwoPrice: input.tierTwoPrice,
+      tierTwoSeconds: input.tierTwoSeconds,
+      offerCampaignId: offerCampaign?.id,
       products: {
         create: selected.map((item, position) => ({
           shopifyProductId: item.productId,
@@ -75,6 +98,7 @@ export async function createLiveSession(input: {
           locked: item.locked,
           score: item.score,
           reason: item.reason,
+          offerEligible: offerVariantIds.has(item.variantId),
         })),
       },
       rotations: {
@@ -111,7 +135,7 @@ export async function publishLiveSession(admin: AdminClient, session: any) {
           { key: "ends_at", value: session.endsAt.toISOString() },
           { key: "rotation_minutes", value: String(session.rotationMinutes) },
           { key: "products", value: JSON.stringify([...new Set(session.products.map((item: any) => item.shopifyProductId))]) },
-          { key: "product_config", value: JSON.stringify(session.products.map((item: any) => ({ productId: item.shopifyProductId, variantId: item.shopifyVariantId, salePrice: item.salePrice, originalPrice: item.price, sku: item.sku, position: item.position }))) },
+          { key: "product_config", value: JSON.stringify(session.products.map((item: any) => ({ productId: item.shopifyProductId, variantId: item.shopifyVariantId, salePrice: item.salePrice, originalPrice: item.price, sku: item.sku, position: item.position, offerEligible: item.offerEligible, tierOnePrice: session.tierOnePrice, tierOneSeconds: session.tierOneSeconds, tierTwoPrice: session.tierTwoPrice, tierTwoSeconds: session.tierTwoSeconds }))) },
         ],
       },
     },
@@ -133,17 +157,17 @@ export async function rotateLiveSession(sessionId: string, catalog: CatalogVaria
     maxHighPriceShare: session.maxHighPriceShare,
   }, session.currentRotation + 1);
   const nextRotation = session.currentRotation + 1;
-  await prisma.$transaction(async (tx) => {
-    await tx.liveProduct.updateMany({ where: { sessionId }, data: { active: false } });
-    for (const [position, item] of selected.entries()) {
-      await tx.liveProduct.upsert({
+  await prisma.$transaction([
+    prisma.liveProduct.updateMany({ where: { sessionId }, data: { active: false } }),
+    ...selected.map((item, position) =>
+      prisma.liveProduct.upsert({
         where: { sessionId_shopifyVariantId: { sessionId, shopifyVariantId: item.variantId } },
         update: { active: true, position, inventory: item.inventory, price: item.price, salePrice: item.salePrice, score: item.score, reason: item.reason },
         create: { sessionId, shopifyProductId: item.productId, shopifyVariantId: item.variantId, productHandle: item.productHandle, sku: item.sku, title: item.productTitle, variantTitle: item.variantTitle, imageUrl: item.imageUrl, price: item.price, salePrice: item.salePrice, inventory: item.inventory, position, source: item.source, locked: item.locked, score: item.score, reason: item.reason },
-      });
-    }
-    await tx.liveSession.update({ where: { id: sessionId }, data: { currentRotation: nextRotation, lastRotatedAt: new Date() } });
-    await tx.rotationLog.create({ data: { sessionId, rotationNumber: nextRotation, selectedVariantIds: JSON.stringify(selected.map((item) => item.variantId)), trigger } });
-  });
+      }),
+    ),
+    prisma.liveSession.update({ where: { id: sessionId }, data: { currentRotation: nextRotation, lastRotatedAt: new Date() } }),
+    prisma.rotationLog.create({ data: { sessionId, rotationNumber: nextRotation, selectedVariantIds: JSON.stringify(selected.map((item) => item.variantId)), trigger } }),
+  ]);
   return prisma.liveSession.findUniqueOrThrow({ where: { id: sessionId }, include: { host: true, products: { where: { active: true }, orderBy: { position: "asc" } } } });
 }

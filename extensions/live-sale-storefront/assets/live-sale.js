@@ -2,10 +2,77 @@ class LorveLiveSale extends HTMLElement {
   connectedCallback() {
     this.endsAt = new Date(this.dataset.endsAt).getTime();
     this.applyProductConfiguration();
+    this.startVisitorOffer();
     this.tick();
     this.timer = window.setInterval(() => this.tick(), 1000);
   }
-  disconnectedCallback() { window.clearInterval(this.timer); }
+  disconnectedCallback() {
+    window.clearInterval(this.timer);
+    window.clearInterval(this.offerTimer);
+  }
+  async startVisitorOffer() {
+    let deviceId = localStorage.getItem('lorve-offer-device');
+    if (!deviceId) {
+      deviceId = crypto.randomUUID();
+      localStorage.setItem('lorve-offer-device', deviceId);
+    }
+    try {
+      const response = await fetch('/apps/lorve-offer/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }),
+      });
+      if (!response.ok) return;
+      this.offer = await response.json();
+      if (!this.offer.ok) return;
+      const eligible = new Set(this.offer.eligibleVariantIds.map((id) => String(id).split('/').pop()));
+      this.querySelectorAll('[data-variant-input]').forEach((input) => {
+        const card = input.closest('.lorve-live__card');
+        if (eligible.has(String(input.value))) card.dataset.offerEligible = 'true';
+      });
+      this.querySelector('[data-personal-offer]').hidden = false;
+      this.tickPersonalOffer();
+      this.offerTimer = window.setInterval(() => this.tickPersonalOffer(), 1000);
+      this.querySelectorAll('form').forEach((form) => form.addEventListener('submit', (event) => this.submitOffer(event)));
+    } catch (error) {
+      console.warn('LORVE visitor offer could not be started.', error);
+    }
+  }
+  currentOfferTier() {
+    if (!this.offer) return null;
+    const now = Date.now();
+    if (now < new Date(this.offer.tierOne.endsAt).getTime()) return { ...this.offer.tierOne, number: 1 };
+    if (now < new Date(this.offer.tierTwo.endsAt).getTime()) return { ...this.offer.tierTwo, number: 2 };
+    return null;
+  }
+  tickPersonalOffer() {
+    const tier = this.currentOfferTier();
+    const panel = this.querySelector('[data-personal-offer]');
+    if (!tier) {
+      window.clearInterval(this.offerTimer);
+      panel.hidden = true;
+      this.querySelectorAll('[data-offer-eligible="true"]').forEach((card) => {
+        const price = card.querySelector('[data-sale-price]');
+        if (price && card.dataset.sessionSalePrice) price.textContent = card.dataset.sessionSalePrice;
+      });
+      return;
+    }
+    const left = Math.max(0, new Date(tier.endsAt).getTime() - Date.now());
+    const minutes = Math.floor(left / 60000);
+    const seconds = Math.floor(left % 60000 / 1000);
+    panel.querySelector('[data-offer-label]').textContent = tier.number === 1 ? `YOUR $${Number(tier.price).toFixed(2)} LIVE OFFER` : `PRICE STEP 2 · $${Number(tier.price).toFixed(2)}`;
+    panel.querySelector('[data-offer-timer]').textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    panel.querySelector('[data-offer-next]').textContent = tier.number === 1 ? `Then $${Number(this.offer.tierTwo.price).toFixed(2)}` : 'Offer closes when the timer ends';
+    this.querySelectorAll('[data-offer-eligible="true"] [data-sale-price]').forEach((price) => { price.textContent = `$${Number(tier.price).toFixed(2)}`; });
+  }
+  async submitOffer(event) {
+    const card = event.currentTarget.closest('.lorve-live__card');
+    const tier = this.currentOfferTier();
+    if (!tier || card?.dataset.offerEligible !== 'true') return;
+    event.preventDefault();
+    const root = window.Shopify?.routes?.root || '/';
+    const response = await fetch(root + 'cart/add.js', { method: 'POST', body: new FormData(event.currentTarget) });
+    if (!response.ok) return;
+    window.location.assign(`/discount/${encodeURIComponent(tier.code)}?redirect=/cart`);
+  }
   applyProductConfiguration() {
     const node = this.querySelector('[data-live-config]');
     if (!node) return;
@@ -26,7 +93,10 @@ class LorveLiveSale extends HTMLElement {
       const sku = card.querySelector('[data-sku]');
       const input = card.querySelector('[data-variant-input]');
       if (original) original.textContent = money.format(item.originalPrice);
-      if (sale) sale.textContent = money.format(item.salePrice);
+      if (sale) {
+        sale.textContent = money.format(item.salePrice);
+        card.dataset.sessionSalePrice = money.format(item.salePrice);
+      }
       const originalPrice = Number(item.originalPrice);
       const salePrice = Number(item.salePrice);
       if (discountBadge && originalPrice > salePrice && originalPrice > 0) {
@@ -35,6 +105,7 @@ class LorveLiveSale extends HTMLElement {
       }
       if (sku) sku.textContent = item.sku;
       if (input) input.value = variantId;
+      if (item.offerEligible) card.dataset.offerEligible = 'true';
     });
   }
   tick() {
@@ -49,4 +120,3 @@ class LorveLiveSale extends HTMLElement {
   }
 }
 if (!customElements.get('live-sale-timer')) customElements.define('live-sale-timer', LorveLiveSale);
-

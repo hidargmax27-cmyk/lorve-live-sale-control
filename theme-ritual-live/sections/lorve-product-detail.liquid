@@ -1,0 +1,357 @@
+{{ 'lorve-product-detail.css' | asset_url | stylesheet_tag }}
+{{ 'lorve-product-detail-fixes.css' | asset_url | stylesheet_tag }}
+{{ 'lorve-product-mobile-fixes.css' | asset_url | stylesheet_tag }}
+{{ 'lorve-product-enhancements.css' | asset_url | stylesheet_tag }}
+{{ 'lorve-campaign-banner.css' | asset_url | stylesheet_tag }}
+
+{% stylesheet %}
+  .lorve-pdp { max-width: 1500px; padding-top: var(--header-height, 60px); font-family: var(--font-body--family, Arial), sans-serif; }
+  .lorve-pdp__layout { grid-template-columns: minmax(0, 1.05fr) minmax(380px, .95fr); }
+  .lorve-pdp__stage { min-height: min(62vh, 720px); }
+  .lorve-pdp__stage img, .lorve-pdp__placeholder { max-height: 720px; }
+  .lorve-pdp__steps b, .lorve-pdp__details h1, .lorve-pdp__price, .lorve-pdp__options legend, .lorve-pdp__add, .lorve-pdp__diamond-notes h2 { font-family: inherit; }
+  @media (max-width: 900px) { .lorve-pdp { padding-top: calc(var(--header-height, 60px) + 8px); } }
+{% endstylesheet %}
+
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_context = product.title | append: ' ' | append: product.type | append: ' ' | append: product.tags | downcase
+  assign is_diamond = false
+  if product_context contains 'diamond' or product_context contains 'custom-order' or product_context contains 'high-jewelry'
+    assign is_diamond = true
+  endif
+  assign is_chain = false
+  if product_context contains 'chain' or product_context contains 'necklace'
+    assign is_chain = true
+  endif
+  assign is_plated_chain = false
+  if is_chain and is_diamond == false
+    if product_context contains 'lorve:finish:gold' or product_context contains '14k' or product_context contains '(gold)'
+      assign is_plated_chain = true
+    endif
+  endif
+  assign review_rating = product.metafields.reviews.rating.value.rating | default: 0
+  assign review_count = product.metafields.reviews.rating_count.value | default: 0
+  assign bundle_collection = collections['chains']
+%}
+
+<script type="application/ld+json">{{ product | structured_data }}</script>
+
+<section class="lorve-pdp" data-lorve-product-detail>
+  <nav class="lorve-pdp__breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">{{ 'lorve_pdp.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    {% if is_diamond %}
+      <a href="{{ routes.collections_url }}/premium-collection">{{ 'lorve_pdp.premium' | t }}</a>
+      <span aria-hidden="true">/</span>
+    {% endif %}
+    <span>{{ product.title }}</span>
+  </nav>
+
+  {% if is_diamond %}
+    <nav class="lorve-pdp__steps" aria-label="{{ 'lorve_pdp.design_steps' | t }}">
+      <a href="{{ routes.collections_url }}/premium-lab-diamond" class="is-complete"><b>1</b><span>{{ 'lorve_pdp.choose_diamond' | t }}</span><i aria-hidden="true">◇</i></a>
+      <span class="is-current"><b>2</b><span>{{ 'lorve_pdp.choose_setting' | t }}</span><i aria-hidden="true">○</i></span>
+      <span><b>3</b><span>{{ 'lorve_pdp.complete_piece' | t }}</span><i aria-hidden="true">♢</i></span>
+    </nav>
+  {% endif %}
+
+  <div class="lorve-pdp__layout">
+    <div class="lorve-pdp__media">
+      <div class="lorve-pdp__stage" data-lorve-stage>
+        {% if product.featured_media %}
+          {{ product.featured_media | image_url: width: 1600 | image_tag: loading: 'eager', sizes: '(min-width: 990px) 58vw, 100vw', alt: product.featured_media.alt | default: product.title }}
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'lorve-pdp__placeholder' }}
+        {% endif %}
+        <span class="lorve-pdp__zoom">{{ 'lorve_pdp.zoom_hint' | t }}</span>
+      </div>
+
+      {% if product.media.size > 1 %}
+        <div class="lorve-pdp__thumbs" aria-label="{{ 'lorve_pdp.gallery' | t }}">
+          {% for media in product.media %}
+            {% if media.media_type == 'image' %}
+              <button type="button" data-lorve-thumb data-src="{{ media | image_url: width: 1600 }}" data-alt="{{ media.alt | default: product.title | escape }}"{% if media.id == product.featured_media.id %} class="is-active"{% endif %}>
+                {{ media | image_url: width: 180 | image_tag: loading: 'lazy', alt: media.alt | default: product.title }}
+              </button>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="lorve-pdp__details">
+      <p class="lorve-pdp__eyebrow">{% if is_diamond %}{{ 'lorve_pdp.high_jewelry' | t }}{% else %}{{ product.type | default: 'LORVÈ Jewelry' }}{% endif %}</p>
+      <h1>{{ product.title }}</h1>
+      <div class="lorve-pdp__meta">
+        {% if current_variant.sku != blank %}<span data-lorve-sku>{{ 'lorve_pdp.sku' | t }} {{ current_variant.sku }}</span>{% endif %}
+        <span>{{ 'lorve_pdp.made_to_order' | t }}</span>
+      </div>
+      <aside class="lorve-pdp__campaign" data-lorve-campaign hidden data-unlocked="{{ 'lorve_pdp.first_order_unlocked' | t | escape }}" data-login-copy="{{ 'lorve_pdp.first_order_login' | t | escape }}">
+        <span>{{ 'lorve_pdp.limited_offer' | t }}</span><strong data-lorve-campaign-title></strong><p data-lorve-campaign-copy></p><a href="{{ routes.account_login_url }}">{{ 'lorve_pdp.sign_in_offer' | t }}</a>
+      </aside>
+      <div class="lorve-pdp__price" data-lorve-price>{{ current_variant.price | money }}</div>
+      <div class="lorve-pdp__compare" data-lorve-compare{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>
+        {% if current_variant.compare_at_price > current_variant.price %}{{ current_variant.compare_at_price | money }}{% endif %}
+      </div>
+
+      {% if product.description != blank %}
+        <div class="lorve-pdp__intro">{{ product.description | strip_html | truncatewords: 42 }}</div>
+      {% endif %}
+
+      {% form 'product', product, class: 'lorve-pdp__form', data-lorve-product-form: '' %}
+        <input type="hidden" name="id" value="{{ current_variant.id }}" data-lorve-variant-id>
+        <input type="hidden" name="quantity" value="1" data-lorve-quantity>
+
+        {% unless product.has_only_default_variant %}
+          <div class="lorve-pdp__options">
+            {% for option in product.options_with_values %}
+              <fieldset data-lorve-option data-option-position="{{ option.position }}">
+                <legend>{{ option.name }}</legend>
+                <div>
+                  {% for value in option.values %}
+                    {% assign option_id = section.id | append: '-' | append: option.position | append: '-' | append: forloop.index %}
+                    <label for="{{ option_id }}">
+                      <input id="{{ option_id }}" type="radio" name="lorve-option-{{ option.position }}" value="{{ value | escape }}"{% if option.selected_value == value %} checked{% endif %}>
+                      <span>{{ value }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endfor %}
+          </div>
+        {% endunless %}
+
+        {% if is_chain %}
+          <fieldset class="lorve-pdp__bundle" data-lorve-bundle>
+            <legend>{{ 'lorve_pdp.bundle_heading' | t }}</legend>
+            <label class="is-selected">
+              <input type="radio" name="lorve-bundle-quantity" value="1" checked>
+              <span><b>{{ 'lorve_pdp.one_chain' | t }}</b><small>{{ 'lorve_pdp.just_this_one' | t }}</small></span>
+              <strong data-lorve-single-price>{{ current_variant.price | money }}</strong>
+            </label>
+            <label>
+              <input type="radio" name="lorve-bundle-quantity" value="2">
+              <span><b>{{ 'lorve_pdp.two_chains' | t }}</b><small>{{ 'lorve_pdp.second_chain_discount' | t }}</small></span>
+              <strong><span data-lorve-bundle-price>{{ 'lorve_pdp.choose_second_chain' | t }}</span><s data-lorve-bundle-compare></s></strong>
+            </label>
+            <div class="lorve-pdp__second-chain" data-lorve-second-panel hidden>
+              <label for="lorve-second-chain-{{ section.id }}">{{ 'lorve_pdp.select_second_chain' | t }}</label>
+              <select id="lorve-second-chain-{{ section.id }}" data-lorve-second-chain>
+                <option value="">{{ 'lorve_pdp.choose_chain_placeholder' | t }}</option>
+                {% for bundle_product in bundle_collection.products limit: 30 %}
+                  {% unless bundle_product.id == product.id %}
+                    {% for bundle_variant in bundle_product.variants %}
+                      {% if bundle_variant.available %}
+                        <option value="{{ bundle_variant.id }}" data-price-cents="{{ bundle_variant.price }}">{{ bundle_product.title }}{% unless bundle_variant.title == 'Default Title' %} · {{ bundle_variant.title }}{% endunless %} · {{ bundle_variant.price | money }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  {% endunless %}
+                {% endfor %}
+              </select>
+              <p>{{ 'lorve_pdp.bundle_checkout_note' | t }}</p>
+            </div>
+          </fieldset>
+        {% endif %}
+
+        <button class="lorve-pdp__add" type="submit" name="add" data-lorve-add{% unless current_variant.available %} disabled{% endunless %}>
+          {% if current_variant.available %}{{ 'lorve_pdp.add_to_bag' | t }}{% else %}{{ 'lorve_pdp.sold_out' | t }}{% endif %}
+        </button>
+      {% endform %}
+
+      <div class="lorve-pdp__assurances">
+        <span><b>✓</b>{{ 'lorve_pdp.secure_checkout' | t }}</span>
+        <span><b>◇</b>{{ 'lorve_pdp.quality_checked' | t }}</span>
+        <span><b>↺</b>{{ 'lorve_pdp.support' | t }}</span>
+      </div>
+
+      <div class="lorve-pdp__accordions">
+        {% if is_plated_chain %}
+          <details open>
+            <summary>{{ 'lorve_pdp.materials_title' | t }} <span>＋</span></summary>
+            <div class="lorve-pdp__materials"><b>{{ 'lorve_pdp.materials_badge' | t }}</b><small>{{ 'lorve_pdp.materials_proof' | t }}</small><p>{{ 'lorve_pdp.materials_copy' | t }}</p></div>
+          </details>
+        {% endif %}
+        <details open>
+          <summary>{{ 'lorve_pdp.product_details' | t }} <span>＋</span></summary>
+          <div>{{ product.description }}</div>
+        </details>
+        <details>
+          <summary>{{ 'lorve_pdp.shipping_returns' | t }} <span>＋</span></summary>
+          <p>{{ 'lorve_pdp.shipping_copy' | t }}</p>
+        </details>
+        <details>
+          <summary>{{ 'lorve_pdp.care_service' | t }} <span>＋</span></summary>
+          <p>{{ 'lorve_pdp.care_copy' | t }}</p>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  {% if is_chain %}
+    <section class="lorve-pdp__lengths" aria-labelledby="lorve-chain-length-title">
+      <div><p>{{ 'lorve_pdp.chain_guide_eyebrow' | t }}</p><h2 id="lorve-chain-length-title">{{ 'lorve_pdp.chain_guide_title' | t }}</h2><span>{{ 'lorve_pdp.chain_guide_copy' | t }}</span></div>
+      <img src="{{ 'lorve-chain-lengths.jpg' | asset_url }}" alt="{{ 'lorve_pdp.chain_guide_alt' | t }}" loading="lazy" width="2048" height="1136">
+    </section>
+  {% endif %}
+
+  <section class="lorve-pdp__reviews" aria-labelledby="lorve-reviews-title">
+    <div class="lorve-pdp__reviews-heading"><div><p>{{ 'lorve_pdp.reviews_eyebrow' | t }}</p><h2 id="lorve-reviews-title">{{ 'lorve_pdp.reviews_title' | t }}</h2></div>{% if review_count > 0 %}<strong>{{ review_rating | round: 1 }} <span>/ 5</span></strong>{% endif %}</div>
+    {% if review_count > 0 %}
+      <div class="lorve-pdp__reviews-summary"><div class="lorve-pdp__stars" aria-label="{{ 'lorve_pdp.rating_label' | t: rating: review_rating, count: review_count }}">★★★★★</div><p>{{ 'lorve_pdp.review_count' | t: count: review_count }}</p></div>
+    {% else %}
+      <div class="lorve-pdp__reviews-empty"><div class="lorve-pdp__stars" aria-hidden="true">☆☆☆☆☆</div><h3>{{ 'lorve_pdp.no_reviews' | t }}</h3><p>{{ 'lorve_pdp.no_reviews_copy' | t }}</p></div>
+    {% endif %}
+    <div id="shopify-product-reviews" data-id="{{ product.id }}">{{ product.metafields.spr.reviews }}</div>
+  </section>
+
+  {% if is_diamond %}
+    <div class="lorve-pdp__diamond-notes">
+      <article><span>01</span><h2>{{ 'lorve_pdp.stone_title' | t }}</h2><p>{{ 'lorve_pdp.stone_copy' | t }}</p></article>
+      <article><span>02</span><h2>{{ 'lorve_pdp.setting_title' | t }}</h2><p>{{ 'lorve_pdp.setting_copy' | t }}</p></article>
+      <article><span>03</span><h2>{{ 'lorve_pdp.concierge_title' | t }}</h2><p>{{ 'lorve_pdp.concierge_copy' | t }}</p></article>
+    </div>
+  {% endif %}
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-lorve-product-detail]');
+    if (!root) return;
+    const stageImage = root.querySelector('[data-lorve-stage] img');
+    root.querySelectorAll('[data-lorve-thumb]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!stageImage) return;
+        stageImage.src = button.dataset.src;
+        stageImage.alt = button.dataset.alt || '';
+        stageImage.removeAttribute('srcset');
+        root.querySelectorAll('[data-lorve-thumb]').forEach((item) => item.classList.remove('is-active'));
+        button.classList.add('is-active');
+      });
+    });
+
+    const variants = [
+      {% for variant in product.variants %}
+        {
+          id: {{ variant.id | json }},
+          options: {{ variant.options | json }},
+          available: {{ variant.available | json }},
+          price: {{ variant.price | money | json }},
+          compare: {{ variant.compare_at_price | money | json }},
+          hasCompare: {% if variant.compare_at_price > variant.price %}true{% else %}false{% endif %},
+          sku: {{ variant.sku | json }},
+          priceCents: {{ variant.price | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ];
+    const form = root.querySelector('[data-lorve-product-form]');
+    if (!form) return;
+    const campaignPanel = root.querySelector('[data-lorve-campaign]');
+    const refreshCampaign = async (variantId) => {
+      if (!campaignPanel) return;
+      try {
+        const response = await fetch(`/apps/lorve-offer/campaign-status?variantId=${encodeURIComponent(variantId)}`, { credentials: 'same-origin' });
+        const campaign = await response.json();
+        campaignPanel.hidden = !campaign.active || (!campaign.eligible && !campaign.requiresLogin);
+        if (campaignPanel.hidden) return;
+        campaignPanel.querySelector('[data-lorve-campaign-title]').textContent = campaign.name;
+        campaignPanel.querySelector('[data-lorve-campaign-copy]').textContent = campaign.eligible
+          ? campaignPanel.dataset.unlocked.replace('__PRICE__', Number(campaign.fixedPrice).toFixed(2))
+          : campaignPanel.dataset.loginCopy.replace('__PRICE__', Number(campaign.fixedPrice).toFixed(2));
+        campaignPanel.querySelector('a').hidden = !campaign.requiresLogin;
+      } catch (_) {
+        campaignPanel.hidden = true;
+      }
+    };
+    let activeVariant = variants[0];
+    const secondPanel = form.querySelector('[data-lorve-second-panel]');
+    const secondSelect = form.querySelector('[data-lorve-second-chain]');
+    const bundlePrice = root.querySelector('[data-lorve-bundle-price]');
+    const bundleCompare = root.querySelector('[data-lorve-bundle-compare]');
+    const currency = new Intl.NumberFormat(document.documentElement.lang || 'en-US', { style: 'currency', currency: window.Shopify?.currency?.active || 'USD' });
+    const refreshBundle = () => {
+      if (!activeVariant || !bundlePrice || !bundleCompare) return;
+      const secondOption = secondSelect?.selectedOptions[0];
+      const secondCents = Number(secondOption?.dataset.priceCents || 0);
+      if (!secondCents) {
+        bundlePrice.textContent = {{ 'lorve_pdp.choose_second_chain' | t | json }};
+        bundleCompare.textContent = '';
+        return;
+      }
+      const firstCents = Number(activeVariant.priceCents);
+      const compareCents = firstCents + secondCents;
+      const discountedCents = compareCents - Math.round(Math.min(firstCents, secondCents) * 0.15);
+      bundlePrice.textContent = currency.format(discountedCents / 100);
+      bundleCompare.textContent = currency.format(compareCents / 100);
+    };
+    const refresh = () => {
+      const selected = [...form.querySelectorAll('[data-lorve-option]')].map((group) => group.querySelector('input:checked')?.value || '');
+      const variant = variants.find((item) => item.options.every((value, index) => value === selected[index])) || variants[0];
+      if (!variant) return;
+      activeVariant = variant;
+      form.querySelector('[data-lorve-variant-id]').value = variant.id;
+      root.querySelector('[data-lorve-price]').textContent = variant.price;
+      const compare = root.querySelector('[data-lorve-compare]');
+      compare.textContent = variant.hasCompare ? variant.compare : '';
+      compare.hidden = !variant.hasCompare;
+      const sku = root.querySelector('[data-lorve-sku]');
+      if (sku) sku.textContent = variant.sku ? `SKU ${variant.sku}` : '';
+      const add = root.querySelector('[data-lorve-add]');
+      add.disabled = !variant.available;
+      add.textContent = variant.available ? {{ 'lorve_pdp.add_to_bag' | t | json }} : {{ 'lorve_pdp.sold_out' | t | json }};
+      const unit = Number(variant.priceCents) / 100;
+      const single = root.querySelector('[data-lorve-single-price]');
+      if (single) single.textContent = currency.format(unit);
+      refreshBundle();
+      refreshCampaign(variant.id);
+      window.history.replaceState({}, '', `${window.location.pathname}?variant=${variant.id}`);
+    };
+    form.querySelectorAll('[data-lorve-option] input').forEach((input) => input.addEventListener('change', refresh));
+    form.querySelectorAll('[data-lorve-bundle] input').forEach((input) => input.addEventListener('change', () => {
+      form.querySelector('[data-lorve-quantity]').value = '1';
+      form.querySelectorAll('[data-lorve-bundle] label').forEach((label) => label.classList.toggle('is-selected', label.contains(input)));
+      if (secondPanel) secondPanel.hidden = input.value !== '2';
+      if (input.value === '2') secondSelect?.focus();
+    }));
+    secondSelect?.addEventListener('change', refreshBundle);
+    form.addEventListener('submit', async (event) => {
+      const twoChains = form.querySelector('input[name="lorve-bundle-quantity"]:checked')?.value === '2';
+      if (!twoChains) return;
+      event.preventDefault();
+      if (!secondSelect?.value) {
+        secondSelect?.setCustomValidity({{ 'lorve_pdp.second_chain_required' | t | json }});
+        secondSelect?.reportValidity();
+        return;
+      }
+      secondSelect.setCustomValidity('');
+      const add = root.querySelector('[data-lorve-add]');
+      add.disabled = true;
+      add.textContent = {{ 'lorve_pdp.adding_bundle' | t | json }};
+      try {
+        const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/add.js`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: [
+            { id: Number(activeVariant.id), quantity: 1, properties: { 'LORVÈ Bundle': 'Build Your Stack' } },
+            { id: Number(secondSelect.value), quantity: 1, properties: { 'LORVÈ Bundle': 'Build Your Stack' } }
+          ] })
+        });
+        if (!response.ok) throw new Error((await response.json()).description || 'Unable to add bundle');
+        window.location.assign(`${window.Shopify?.routes?.root || '/'}cart`);
+      } catch (error) {
+        add.disabled = false;
+        add.textContent = {{ 'lorve_pdp.add_to_bag' | t | json }};
+        window.alert(error instanceof Error ? error.message : {{ 'lorve_pdp.bundle_error' | t | json }});
+      }
+    });
+    refreshCampaign(form.querySelector('[data-lorve-variant-id]').value);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "LORVE product detail",
+  "settings": [],
+  "presets": [{ "name": "LORVE product detail" }]
+}
+{% endschema %}

@@ -1,0 +1,364 @@
+<section
+  class="lorve-chain-finder"
+  data-lorve-chain-finder
+  style="--overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+>
+  <div class="lorve-chain-finder__media" aria-hidden="true">
+    {% if section.settings.background_video != blank %}
+      {{ section.settings.background_video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true }}
+    {% endif %}
+  </div>
+  <div class="lorve-chain-finder__overlay"></div>
+
+  <div class="lorve-chain-finder__content">
+    <header class="lorve-chain-finder__header">
+      <p class="lorve-chain-finder__kicker">{{ 'lorve_finder.kicker' | t }}</p>
+      <h2>{{ 'lorve_finder.title' | t }}</h2>
+      <p>{{ 'lorve_finder.subtitle' | t }}</p>
+    </header>
+
+    <div class="lorve-chain-finder__step">
+      <p class="lorve-chain-finder__label"><span>01</span>{{ 'lorve_finder.product_type' | t }}</p>
+      <div class="lorve-chain-finder__options" data-product-types>
+        <button type="button" data-product="chains" aria-pressed="true">{{ 'lorve_finder.chain' | t }}</button>
+        <button type="button" data-product="bracelets" aria-pressed="false">{{ 'lorve_finder.bracelet' | t }}</button>
+        <button type="button" data-product="sets" aria-pressed="false">{{ 'lorve_finder.set' | t }}</button>
+      </div>
+      <p class="lorve-chain-finder__set-note" data-set-note hidden>{{ 'lorve_finder.set_note' | t }}</p>
+    </div>
+
+    <div class="lorve-chain-finder__step">
+      <p class="lorve-chain-finder__label"><span>02</span>{{ 'lorve_finder.link_type' | t }}</p>
+      <div class="lorve-chain-finder__options lorve-chain-finder__options--links" data-link-types>
+        <button type="button" data-link="cuban" data-label="Cuban" aria-pressed="true">Cuban</button>
+        <button type="button" data-link="miami-cuban" data-label="Miami Cuban" aria-pressed="false">Miami Cuban</button>
+        <button type="button" data-link="rope" data-label="Rope" aria-pressed="false">Rope</button>
+        <button type="button" data-link="figaro" data-label="Figaro" aria-pressed="false">Figaro</button>
+        <button type="button" data-link="tennis" data-label="Tennis" aria-pressed="false">Tennis</button>
+        <button type="button" data-link="box" data-label="Box" aria-pressed="false">Box</button>
+        <button type="button" data-link="franco" data-label="Franco" aria-pressed="false">Franco</button>
+        <button type="button" data-link="slim-dainty" data-label="Slim & Dainty" aria-pressed="false">Slim &amp; Dainty</button>
+      </div>
+      <div class="lorve-chain-finder__subtypes" data-slim-types hidden>
+        <p>{{ 'lorve_finder.choose_slim_style' | t }}</p>
+        <div class="lorve-chain-finder__options">
+          <button type="button" data-slim="snake" data-label="Snake" aria-pressed="true">Snake</button>
+          <button type="button" data-slim="herringbone" data-label="Herringbone" aria-pressed="false">Herringbone</button>
+          <button type="button" data-slim="square-box" data-label="Square" aria-pressed="false">Square</button>
+          <button type="button" data-slim="slim-cuban" data-label="Slim Cuban" aria-pressed="false">Slim Cuban</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lorve-chain-finder__step">
+      <p class="lorve-chain-finder__label"><span>03</span>{{ 'lorve_finder.finish' | t }}</p>
+      <div class="lorve-chain-finder__finishes" data-finishes>
+        <button type="button" data-finish="gold" data-label="Gold" aria-pressed="true">
+          <span class="lorve-chain-finder__swatch lorve-chain-finder__swatch--gold"></span><strong>Gold</strong>
+        </button>
+        <button type="button" data-finish="silver" data-label="Silver" aria-pressed="false">
+          <span class="lorve-chain-finder__swatch lorve-chain-finder__swatch--silver"></span><strong>Silver</strong>
+        </button>
+        <button type="button" data-finish="iced-out" data-label="Iced Out" aria-pressed="false">
+          <span class="lorve-chain-finder__swatch lorve-chain-finder__swatch--iced"></span><strong>Iced Out</strong>
+        </button>
+        <button type="button" data-finish="rose-gold" data-label="Rose Gold" aria-pressed="false">
+          <span class="lorve-chain-finder__swatch lorve-chain-finder__swatch--rose"></span><strong>Rose Gold</strong>
+        </button>
+        <button type="button" data-finish="black" data-label="Black" aria-pressed="false">
+          <span class="lorve-chain-finder__swatch lorve-chain-finder__swatch--black"></span><strong>Black</strong>
+        </button>
+      </div>
+    </div>
+
+    <div class="lorve-chain-finder__step">
+      <p class="lorve-chain-finder__label"><span>04</span>{{ 'lorve_finder.size' | t }}</p>
+      <div class="lorve-chain-finder__size-groups">
+        <div class="lorve-chain-finder__options" data-sizes-for="chains">
+          <button type="button" data-size="" data-label="{{ 'lorve_finder.any_size' | t }}" aria-pressed="true">{{ 'lorve_finder.any_size' | t }}</button>
+          <button type="button" data-size="16" data-label="16&quot;" aria-pressed="false">16&quot;</button>
+          <button type="button" data-size="18" data-label="18&quot;" aria-pressed="false">18&quot;</button>
+          <button type="button" data-size="20" data-label="20&quot;" aria-pressed="false">20&quot;</button>
+          <button type="button" data-size="22" data-label="22&quot;" aria-pressed="false">22&quot;</button>
+          <button type="button" data-size="24" data-label="24&quot;" aria-pressed="false">24&quot;</button>
+          <button type="button" data-size="26" data-label="26&quot;" aria-pressed="false">26&quot;</button>
+          <button type="button" data-size="28" data-label="28&quot;" aria-pressed="false">28&quot;</button>
+          <button type="button" data-size="30" data-label="30&quot;" aria-pressed="false">30&quot;</button>
+        </div>
+        <div class="lorve-chain-finder__options" data-sizes-for="bracelets" hidden>
+          <button type="button" data-size="" data-label="{{ 'lorve_finder.any_size' | t }}" aria-pressed="true">{{ 'lorve_finder.any_size' | t }}</button>
+          <button type="button" data-size="7" data-label="7&quot;" aria-pressed="false">7&quot;</button>
+          <button type="button" data-size="7.5" data-label="7.5&quot;" aria-pressed="false">7.5&quot;</button>
+          <button type="button" data-size="8" data-label="8&quot;" aria-pressed="false">8&quot;</button>
+          <button type="button" data-size="8.5" data-label="8.5&quot;" aria-pressed="false">8.5&quot;</button>
+          <button type="button" data-size="9" data-label="9&quot;" aria-pressed="false">9&quot;</button>
+        </div>
+        <div class="lorve-chain-finder__options" data-sizes-for="sets" hidden>
+          <button type="button" data-size="" data-label="{{ 'lorve_finder.any_size' | t }}" aria-pressed="true">{{ 'lorve_finder.any_size' | t }}</button>
+          <button type="button" data-size="16" data-label="16&quot;" aria-pressed="false">16&quot;</button>
+          <button type="button" data-size="18" data-label="18&quot;" aria-pressed="false">18&quot;</button>
+          <button type="button" data-size="20" data-label="20&quot;" aria-pressed="false">20&quot;</button>
+          <button type="button" data-size="22" data-label="22&quot;" aria-pressed="false">22&quot;</button>
+          <button type="button" data-size="24" data-label="24&quot;" aria-pressed="false">24&quot;</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="lorve-chain-finder__result">
+      <div>
+        <span>{{ 'lorve_finder.selected' | t }}</span>
+        <strong data-selected-path>Chain / Cuban / Gold</strong>
+      </div>
+      <button type="button" class="lorve-chain-finder__view" data-view-products>
+        {{ 'lorve_finder.view_products' | t }} <span aria-hidden="true">→</span>
+      </button>
+    </footer>
+  </div>
+
+  <dialog class="lorve-chain-finder__dialog" data-product-dialog aria-labelledby="lorve-chain-results-title">
+    <div class="lorve-chain-finder__dialog-head">
+      <div>
+        <p>{{ 'lorve_finder.results_for' | t }}</p>
+        <h3 id="lorve-chain-results-title" data-results-title></h3>
+      </div>
+      <button type="button" class="lorve-chain-finder__close" data-dialog-close aria-label="{{ 'lorve_finder.close' | t }}">×</button>
+    </div>
+    <p class="lorve-chain-finder__loading" data-results-loading>{{ 'lorve_finder.loading' | t }}</p>
+    <div class="lorve-chain-finder__products" data-product-results></div>
+    <p class="lorve-chain-finder__empty" data-results-empty hidden>{{ 'lorve_finder.no_results' | t }}</p>
+  </dialog>
+</section>
+
+{% stylesheet %}
+  .lorve-chain-finder { position: relative; min-height: 0; overflow: hidden; background: #16130f; color: #fff; }
+  .lorve-chain-finder__media, .lorve-chain-finder__media video, .lorve-chain-finder__overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lorve-chain-finder__media video { object-fit: cover; }
+  .lorve-chain-finder__overlay { background: linear-gradient(90deg, rgba(8,7,5,.82), rgba(8,7,5,.42) 62%, rgba(8,7,5,.22)); opacity: var(--overlay-opacity); }
+  .lorve-chain-finder__content { position: relative; z-index: 1; width: min(1344px, calc(100% - 48px)); margin-inline: auto; padding: 28px 0; }
+  .lorve-chain-finder__header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: end; max-width: none; margin-bottom: 16px; }
+  .lorve-chain-finder__kicker { grid-column: 1 / -1; margin: 0 0 4px; font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+  .lorve-chain-finder__header h2 { margin: 0; color: #fff; font-size: clamp(24px, 2.4vw, 32px); line-height: 1; white-space: nowrap; }
+  .lorve-chain-finder__header > p:last-child { margin: 0 0 1px; max-width: 620px; color: #e5e5e5; font-size: 12px; line-height: 1.4; }
+  .lorve-chain-finder__step { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.32); }
+  .lorve-chain-finder__label { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+  .lorve-chain-finder__label span { color: #d6b15c; }
+  .lorve-chain-finder__options { display: flex; flex-wrap: nowrap; gap: 7px; overflow-x: auto; scrollbar-width: none; }
+  .lorve-chain-finder__options::-webkit-scrollbar, .lorve-chain-finder__finishes::-webkit-scrollbar { display: none; }
+  .lorve-chain-finder__size-groups { min-width: 0; }
+  .lorve-chain-finder__size-groups .lorve-chain-finder__options { margin: 0; }
+  .lorve-chain-finder__size-groups .lorve-chain-finder__options[hidden] { display: none; }
+  .lorve-chain-finder button { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 2px; background: rgba(10,10,10,.2); color: #fff; cursor: pointer; font: inherit; font-size: 11px; backdrop-filter: blur(10px); transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease; }
+  .lorve-chain-finder button:hover { transform: translateY(-1px); border-color: #fff; }
+  .lorve-chain-finder button[aria-pressed="true"] { border-color: #d7b45e; background: #fff; color: #111; box-shadow: 0 0 0 2px #111, 0 0 0 4px #d7b45e; }
+  .lorve-chain-finder__set-note { grid-column: 2; margin: 3px 0 0; color: #eee; font-size: 10px; }
+  .lorve-chain-finder__subtypes { margin-top: 16px; padding: 16px; border-left: 2px solid #d7b45e; background: rgba(0,0,0,.28); }
+  .lorve-chain-finder__subtypes p { margin: 0 0 10px; font-size: 12px; font-weight: 800; }
+  .lorve-chain-finder__finishes { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .lorve-chain-finder__finishes button { display: grid; grid-template-columns: 28px auto; gap: 8px; align-items: center; min-width: 110px; padding: 4px 12px 4px 4px; text-align: left; }
+  .lorve-chain-finder__swatch { display: block; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.5); box-shadow: inset 0 0 8px rgba(255,255,255,.38); }
+  .lorve-chain-finder__swatch--gold { background: linear-gradient(135deg, #f9db74, #b47a16 55%, #f4d66f); }
+  .lorve-chain-finder__swatch--silver { background: linear-gradient(135deg, #f4f5f6, #9fa5ab 55%, #e4e7e9); }
+  .lorve-chain-finder__swatch--iced { background: linear-gradient(135deg, #191919, #777 55%, #242424); }
+  .lorve-chain-finder__swatch--rose { background: linear-gradient(135deg, #f3c4b6, #b96f61 55%, #efb9aa); }
+  .lorve-chain-finder__swatch--black { background: linear-gradient(135deg, #464646, #050505 55%, #242424); }
+  .lorve-chain-finder__result { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: stretch; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.32); }
+  .lorve-chain-finder__result > div { display: flex; flex-direction: column; justify-content: center; padding: 4px 0; }
+  .lorve-chain-finder__result span { font-size: 10px; letter-spacing: .08em; }
+  .lorve-chain-finder__result strong { margin-top: 3px; font-size: 14px; }
+  .lorve-chain-finder__view { display: inline-flex; gap: 20px; align-items: center; justify-content: space-between; min-width: 220px; min-height: 42px; padding: 0 18px; border: 0 !important; border-radius: 0 !important; background: #d7b45e !important; color: #111 !important; font-size: 10px !important; font-weight: 800 !important; box-shadow: none !important; }
+  .lorve-chain-finder__dialog { width: min(1100px, calc(100% - 32px)); max-height: min(82vh, 860px); padding: 0; border: 0; background: #fff; color: #111; box-shadow: 0 28px 90px rgba(0,0,0,.34); }
+  .lorve-chain-finder__dialog::backdrop { background: rgba(0,0,0,.66); backdrop-filter: blur(3px); }
+  .lorve-chain-finder__dialog-head { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 22px 24px; border-bottom: 1px solid #ddd; background: #fff; }
+  .lorve-chain-finder__dialog-head p { margin: 0 0 4px; color: #777; font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .lorve-chain-finder__dialog-head h3 { margin: 0; font-size: clamp(20px, 3vw, 30px); line-height: 1.1; }
+  .lorve-chain-finder__close { display: grid; width: 42px; min-height: 42px !important; padding: 0 !important; place-items: center; border: 1px solid #bbb !important; border-radius: 50% !important; background: #fff !important; color: #111 !important; font-size: 28px !important; box-shadow: none !important; }
+  .lorve-chain-finder__loading, .lorve-chain-finder__empty { margin: 0; padding: 52px 24px; color: #555; text-align: center; }
+  .lorve-chain-finder__products { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); overflow-y: auto; background: #fff; }
+  .lorve-chain-finder__product { min-width: 0; border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; background: #fff; color: #111; text-decoration: none; }
+  .lorve-chain-finder__product img, .lorve-chain-finder__product-image { display: grid; width: 100%; aspect-ratio: 1 / 1.15; place-items: center; background: #f5f5f3; object-fit: contain; }
+  .lorve-chain-finder__product div { padding: 14px; }
+  .lorve-chain-finder__product h4 { min-height: 2.6em; margin: 0 0 7px; overflow: hidden; font-size: 13px; line-height: 1.3; }
+  .lorve-chain-finder__product p { margin: 0; font-size: 12px; font-weight: 700; }
+  @media (max-width: 749px) {
+    .lorve-chain-finder { min-height: 0; }
+    .lorve-chain-finder__content { width: calc(100% - 28px); padding: 22px 0; }
+    .lorve-chain-finder__header { grid-template-columns: 1fr; gap: 5px; margin-bottom: 14px; }
+    .lorve-chain-finder__header h2 { white-space: normal; }
+    .lorve-chain-finder__header > p:last-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .lorve-chain-finder__step { grid-template-columns: 1fr; gap: 7px; padding: 10px 0; }
+    .lorve-chain-finder__set-note { grid-column: 1; }
+    .lorve-chain-finder__options--links button { flex: 0 0 auto; padding-inline: 12px; }
+    .lorve-chain-finder__finishes { display: flex; gap: 7px; }
+    .lorve-chain-finder__finishes button { min-width: 106px; grid-template-columns: 28px 1fr; padding-right: 7px; }
+    .lorve-chain-finder__swatch { width: 28px; height: 28px; }
+    .lorve-chain-finder__result { grid-template-columns: 1fr auto; gap: 10px; }
+    .lorve-chain-finder__view { min-height: 42px; min-width: 142px; padding-inline: 12px; }
+    .lorve-chain-finder__products { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .lorve-chain-finder__dialog-head { padding: 16px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.querySelectorAll('[data-lorve-chain-finder]').forEach((finder) => {
+    const state = { product: 'chains', productLabel: 'Chain', link: 'cuban', linkLabel: 'Cuban', finish: 'gold', finishLabel: 'Gold', size: '', sizeLabel: '' };
+    const productButtons = finder.querySelectorAll('[data-product]');
+    const linkButtons = finder.querySelectorAll('[data-link]');
+    const slimButtons = finder.querySelectorAll('[data-slim]');
+    const finishButtons = finder.querySelectorAll('[data-finish]');
+    const sizeGroups = finder.querySelectorAll('[data-sizes-for]');
+    const slimTypes = finder.querySelector('[data-slim-types]');
+    const setNote = finder.querySelector('[data-set-note]');
+    const path = finder.querySelector('[data-selected-path]');
+    const destination = finder.querySelector('[data-view-products]');
+    const dialog = finder.querySelector('[data-product-dialog]');
+    const results = finder.querySelector('[data-product-results]');
+    const loading = finder.querySelector('[data-results-loading]');
+    const empty = finder.querySelector('[data-results-empty]');
+    const resultsTitle = finder.querySelector('[data-results-title]');
+
+    const selectOne = (buttons, selected) => buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
+    const update = () => {
+      const effectiveLink = state.link === 'slim-dainty' ? state.slim : state.link;
+      const effectiveLabel = state.link === 'slim-dainty' ? `Slim & Dainty / ${state.slimLabel}` : state.linkLabel;
+      const productLabel = state.product === 'sets' ? 'Set' : state.productLabel;
+      const sizePath = state.size ? ` / ${state.sizeLabel}` : '';
+      path.textContent = `${productLabel} / ${effectiveLabel} / ${state.finishLabel}${sizePath}`;
+
+    };
+
+    const normalizeSize = (value) => String(value || '').toLowerCase().replace(/inches?|inch|["'’\s]/g, '');
+    const findSizeVariant = (product) => {
+      const variants = product.variants || [];
+      if (!state.size) return variants[0] || null;
+      return variants.find((variant) => [variant.option1, variant.option2, variant.option3, variant.title]
+        .some((value) => normalizeSize(value) === normalizeSize(state.size))) || null;
+    };
+
+    const productMatches = (product) => {
+      const tags = Array.isArray(product.tags) ? product.tags : String(product.tags || '').split(',');
+      const normalizedTags = tags.map((tag) => String(tag).trim().toLowerCase());
+      const finishMatches = normalizedTags.includes(`lorve:finish:${state.finish}`);
+      return finishMatches && (!state.size || Boolean(findSizeVariant(product)));
+    };
+
+    const money = (value) => `$${Number(value || 0).toFixed(2)}`;
+    const renderProduct = (product) => {
+      const image = product.images && product.images[0];
+      const imageMarkup = image
+        ? `<img src="${image.src}" alt="${product.title.replace(/"/g, '&quot;')}" loading="lazy">`
+        : '<span class="lorve-chain-finder__product-image">LORVÈ</span>';
+      const variant = findSizeVariant(product) || product.variants?.[0];
+      const variantQuery = state.size && variant?.id ? `?variant=${variant.id}` : '';
+      return `<a class="lorve-chain-finder__product" href="/products/${product.handle}${variantQuery}">${imageMarkup}<div><h4>${product.title}</h4><p>${money(variant?.price)}</p></div></a>`;
+    };
+
+    destination.addEventListener('click', async () => {
+      results.innerHTML = '';
+      empty.hidden = true;
+      loading.hidden = false;
+      resultsTitle.textContent = path.textContent;
+      dialog.showModal();
+      try {
+        const effectiveLink = state.link === 'slim-dainty' ? state.slim : state.link;
+        const handle = state.product === 'sets' ? 'all' : `${state.product}-${effectiveLink}`;
+        const response = await fetch(`/collections/${handle}/products.json?limit=250`, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const products = (data.products || []).filter((product) => {
+          if (!productMatches(product)) return false;
+          if (state.product !== 'sets') return true;
+      const tags = (product.tags || []).map((tag) => String(tag).toLowerCase());
+          return tags.includes(`lorve:link:${effectiveLink}`) && (tags.includes('lorve:category:sets') || /set/i.test(product.title));
+        });
+        results.innerHTML = products.map(renderProduct).join('');
+        empty.hidden = products.length > 0;
+      } catch (error) {
+        empty.hidden = false;
+      } finally {
+        loading.hidden = true;
+      }
+    });
+
+    dialog.querySelector('[data-dialog-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+
+    productButtons.forEach((button) => button.addEventListener('click', () => {
+      selectOne(productButtons, button);
+      state.product = button.dataset.product;
+      state.productLabel = button.textContent.trim().replace(/s$/i, '');
+      setNote.hidden = state.product !== 'sets';
+      sizeGroups.forEach((group) => { group.hidden = group.dataset.sizesFor !== state.product; });
+      const activeSizeGroup = [...sizeGroups].find((group) => group.dataset.sizesFor === state.product);
+      const defaultSize = activeSizeGroup?.querySelector('[data-size]');
+      activeSizeGroup?.querySelectorAll('[data-size]').forEach((item) => item.setAttribute('aria-pressed', String(item === defaultSize)));
+      state.size = '';
+      state.sizeLabel = '';
+      update();
+    }));
+
+    linkButtons.forEach((button) => button.addEventListener('click', () => {
+      selectOne(linkButtons, button);
+      state.link = button.dataset.link;
+      state.linkLabel = button.dataset.label;
+      slimTypes.hidden = state.link !== 'slim-dainty';
+      if (state.link === 'slim-dainty' && !state.slim) {
+        state.slim = 'snake';
+        state.slimLabel = 'Snake';
+      }
+      update();
+    }));
+
+    slimButtons.forEach((button) => button.addEventListener('click', () => {
+      selectOne(slimButtons, button);
+      state.slim = button.dataset.slim;
+      state.slimLabel = button.dataset.label;
+      update();
+    }));
+
+    finishButtons.forEach((button) => button.addEventListener('click', () => {
+      selectOne(finishButtons, button);
+      state.finish = button.dataset.finish;
+      state.finishLabel = button.dataset.label;
+      update();
+    }));
+
+    sizeGroups.forEach((group) => group.querySelectorAll('[data-size]').forEach((button) => {
+      button.addEventListener('click', () => {
+        selectOne(group.querySelectorAll('[data-size]'), button);
+        state.size = button.dataset.size;
+        state.sizeLabel = button.dataset.label;
+        update();
+      });
+    }));
+
+    update();
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "LORVE chain finder",
+  "settings": [
+    {
+      "type": "video",
+      "id": "background_video",
+      "label": "Background video"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 70
+    }
+  ],
+  "presets": [
+    {
+      "name": "LORVE chain finder"
+    }
+  ]
+}
+{% endschema %}

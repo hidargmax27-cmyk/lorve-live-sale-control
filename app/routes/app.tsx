@@ -20,6 +20,7 @@ export default function App() {
       <s-app-nav>
         <s-link href="/app">LORVE LIVE SALE CONTROL</s-link>
         <s-link href="/app/history">场次记录</s-link>
+        <s-link href="/app/offer-campaigns">$1 Offer Campaigns</s-link>
       </s-app-nav>
       <Outlet />
     </AppProvider>

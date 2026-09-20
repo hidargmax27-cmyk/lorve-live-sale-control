@@ -1,0 +1,8 @@
+.lorve-live__personal{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:22px;margin:0 0 28px;padding:18px 22px;border:1px solid #ff646b;background:#e1262f;color:#fff}
+.lorve-live__personal[hidden]{display:none}
+.lorve-live__personal span{font-size:14px;font-weight:900;letter-spacing:.1em}
+.lorve-live__personal strong{font:900 clamp(34px,5vw,62px)/1 monospace;font-variant-numeric:tabular-nums}
+.lorve-live__personal small{font-size:12px;color:#fff}
+.lorve-live__card[data-offer-eligible="true"]{box-shadow:inset 0 0 0 3px #e1262f}
+.lorve-live__card[data-offer-eligible="true"] .lorve-live__badge{background:#e1262f}
+@media(max-width:700px){.lorve-live__personal{grid-template-columns:1fr auto;gap:8px 14px}.lorve-live__personal small{grid-column:1/-1}}

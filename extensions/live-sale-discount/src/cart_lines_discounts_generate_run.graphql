@@ -1,7 +1,16 @@
 query Input {
   cart {
+    buyerIdentity {
+      customer {
+        numberOfOrders
+      }
+    }
     lines {
       id
+      quantity
+      cost {
+        amountPerQuantity { amount }
+      }
       merchandise {
         __typename
         ... on ProductVariant {

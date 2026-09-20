@@ -1,0 +1,469 @@
+{%- liquid
+  assign all_collection = collections['all']
+  assign best_collection = collections['best-sellers']
+  if best_collection == blank or best_collection.products_count == 0
+    assign best_collection = all_collection
+  endif
+  assign new_collection = collections['new-arrivals']
+  if new_collection == blank or new_collection.products_count == 0
+    assign new_collection = all_collection
+  endif
+  assign hot_collection = collections['hot-picks']
+  if hot_collection == blank or hot_collection.products_count == 0
+    assign hot_collection = best_collection
+  endif
+  assign new_product = all_products['iced-cross-silver-3mm']
+  if new_product == blank
+    assign new_product = new_collection.products.first
+  endif
+  assign hot_product = all_products['iced-cross-gold-3mm']
+  if hot_product == blank
+    assign hot_product = hot_collection.products.first
+  endif
+-%}
+
+<div class="lorve-home-v05" data-lorve-home-v05>
+  <section class="lorve-home-v05__taxonomy" aria-labelledby="lorve-home-search-title">
+    <div class="lorve-home-v05__search-panel">
+      <h2 id="lorve-home-search-title">{{ 'lorve_landing.search_title' | t }}</h2>
+      <p class="lorve-home-v05__lede">{{ 'lorve_landing.search_subtitle' | t }}</p>
+
+      <p class="lorve-home-v05__eyebrow">{{ 'lorve_landing.category' | t }}</p>
+      <div class="lorve-home-v05__choice-row" data-lorve-categories>
+        <button type="button" data-category="sale" aria-pressed="false">{{ 'lorve_landing.sale' | t }}</button>
+        <button type="button" data-category="chains" aria-pressed="true">{{ 'lorve_landing.chains' | t }}</button>
+        <button type="button" data-category="bracelets" aria-pressed="false">{{ 'lorve_landing.bracelets' | t }}</button>
+        <button type="button" data-category="pendants" aria-pressed="false">{{ 'lorve_landing.pendants' | t }}</button>
+        <button type="button" data-category="sets" aria-pressed="false">{{ 'lorve_landing.sets' | t }}</button>
+        <button type="button" data-category="earrings" aria-pressed="false">{{ 'lorve_landing.earrings' | t }}</button>
+        <button type="button" data-category="rings" aria-pressed="false">{{ 'lorve_landing.rings' | t }}</button>
+        <button type="button" data-category="premium" aria-pressed="false">{{ 'lorve_landing.premium' | t }}</button>
+      </div>
+
+      <p class="lorve-home-v05__eyebrow" data-lorve-type-label>{{ 'lorve_landing.chain_type' | t }}</p>
+      <div class="lorve-home-v05__type-groups">
+        <div class="lorve-home-v05__choice-row" data-lorve-options="chains">
+          <button type="button" data-url="{{ routes.collections_url }}/chains-cuban" aria-pressed="true">Cuban</button>
+          <button type="button" data-url="{{ routes.collections_url }}/chains-miami-cuban" aria-pressed="false">Miami Cuban</button>
+          <button type="button" data-url="{{ routes.collections_url }}/chains-rope" aria-pressed="false">Rope</button>
+          <button type="button" data-url="{{ routes.collections_url }}/chains-figaro" aria-pressed="false">Figaro</button>
+          <button type="button" data-url="{{ routes.collections_url }}/chains-tennis" aria-pressed="false">Tennis</button>
+          <button type="button" data-url="{{ routes.collections_url }}/chains-box" aria-pressed="false">Box</button>
+          <button type="button" data-url="{{ routes.collections_url }}/chains-franco" aria-pressed="false">Franco</button>
+          <button type="button" data-url="{{ routes.collections_url }}/chains-slim-dainty" aria-pressed="false">Slim &amp; Dainty</button>
+        </div>
+        <div class="lorve-home-v05__choice-row" data-lorve-options="bracelets" hidden>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-cuban" aria-pressed="true">Cuban</button>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-miami-cuban" aria-pressed="false">Miami Cuban</button>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-rope" aria-pressed="false">Rope</button>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-figaro" aria-pressed="false">Figaro</button>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-tennis" aria-pressed="false">Tennis</button>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-box" aria-pressed="false">Box</button>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-franco" aria-pressed="false">Franco</button>
+          <button type="button" data-url="{{ routes.collections_url }}/bracelets-slim-dainty" aria-pressed="false">Slim &amp; Dainty</button>
+        </div>
+        <div class="lorve-home-v05__choice-row" data-lorve-options="sale" hidden>
+          <button type="button" data-url="/pages/live-sale" aria-pressed="true">Live Sale</button>
+          <button type="button" data-url="{{ routes.collections_url }}/best-sellers" aria-pressed="false">Best Sellers</button>
+          <button type="button" data-url="/pages/make-your-own-set" aria-pressed="false">Make Your Own Set</button>
+          <button type="button" data-url="/pages/build-your-stack" aria-pressed="false">Build A Stack</button>
+        </div>
+        <div class="lorve-home-v05__choice-row" data-lorve-options="pendants" hidden>
+          <button type="button" data-url="{{ routes.collections_url }}/pendants-jesus-cross" aria-pressed="true">Jesus Cross</button>
+          <button type="button" data-url="{{ routes.collections_url }}/pendants-cross" aria-pressed="false">Cross</button>
+          <button type="button" data-url="{{ routes.collections_url }}/pendants-other" aria-pressed="false">Other</button>
+        </div>
+        <div class="lorve-home-v05__choice-row" data-lorve-options="sets" hidden>
+          <button type="button" data-url="/pages/build-your-stack" aria-pressed="true">Build Your Stack</button>
+          <button type="button" data-url="/pages/build-your-stack" aria-pressed="false">Chain &amp; Bracelet</button>
+        </div>
+        <div class="lorve-home-v05__choice-row" data-lorve-options="earrings" hidden>
+          <button type="button" data-url="{{ routes.collections_url }}/earrings" aria-pressed="true">{{ 'lorve_landing.shop_all_earrings' | t }}</button>
+        </div>
+        <div class="lorve-home-v05__choice-row" data-lorve-options="rings" hidden>
+          <button type="button" data-url="{{ routes.collections_url }}/rings" aria-pressed="true">{{ 'lorve_landing.shop_all_rings' | t }}</button>
+        </div>
+        <div class="lorve-home-v05__choice-row" data-lorve-options="premium" hidden>
+          <button type="button" data-url="{{ routes.collections_url }}/premium-moissanite" aria-pressed="true">Moissanite</button>
+          <button type="button" data-url="{{ routes.collections_url }}/premium-lab-diamond" aria-pressed="false">Lab Diamond</button>
+          <button type="button" data-url="{{ routes.collections_url }}/premium-natural-diamond" aria-pressed="false">Natural Diamond</button>
+        </div>
+      </div>
+
+      <div class="lorve-home-v05__search-controls">
+        <fieldset class="lorve-home-v05__finish">
+          <legend>{{ 'lorve_landing.finish' | t }}</legend>
+          <label><input type="radio" name="lorve-finish-{{ section.id }}" value="Gold" checked> Gold</label>
+          <label><input type="radio" name="lorve-finish-{{ section.id }}" value="Silver"> Silver</label>
+          <label><input type="radio" name="lorve-finish-{{ section.id }}" value="Rose Gold"> Rose Gold</label>
+          <label><input type="radio" name="lorve-finish-{{ section.id }}" value="Iced Out"> Iced Out</label>
+        </fieldset>
+        <div class="lorve-home-v05__path">
+          <span>{{ 'lorve_landing.selected_path' | t }}</span>
+          <strong data-lorve-path>Chains / Cuban / Gold</strong>
+        </div>
+        <a class="lorve-home-v05__search-link" href="{{ routes.collections_url }}/chains-cuban?filter.v.option.finish=Gold" data-lorve-search>
+          {{ 'lorve_landing.search_products' | t }} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="lorve-home-v05__build lorve-home-v05__inner" aria-labelledby="lorve-build-title">
+    <div class="lorve-home-v05__build-copy">
+      <span class="lorve-home-v05__new-badge">NEW</span>
+      <h2 id="lorve-build-title">BUILD YOUR CHAIN STACK</h2>
+      <p>Two chains, worn together. Pick your metal, lengths and pair — get 15% off one chain, applied automatically.</p>
+      <a class="lorve-home-v05__button lorve-home-v05__button--inverse" href="/pages/build-your-stack">START BUILDING</a>
+    </div>
+    <div class="lorve-home-v05__build-media">
+      <img class="lorve-home-v05__build-image lorve-home-v05__build-image--main" src="{{ 'lorve-build-stack-main.jpg' | asset_url }}" alt="Gold chain stack with LORVÈ jewelry" loading="lazy" width="1125" height="1222">
+      <img class="lorve-home-v05__build-image lorve-home-v05__build-image--layered" src="{{ 'lorve-build-stack-layered.jpg' | asset_url }}" alt="Layered gold chains with cross details" loading="lazy" width="1104" height="1425">
+      <img class="lorve-home-v05__build-image lorve-home-v05__build-image--cross" src="{{ 'lorve-build-stack-cross.jpg' | asset_url }}" alt="Layered gold and silver cross pendant stack" loading="lazy" width="1086" height="1448">
+    </div>
+  </section>
+
+  <section class="lorve-home-v05__products lorve-home-v05__inner" aria-labelledby="lorve-best-title">
+    <div class="lorve-home-v05__section-head">
+      <h2 id="lorve-best-title">{{ 'lorve_landing.best_sellers' | t }}</h2>
+      <a href="{{ best_collection.url | default: routes.all_products_collection_url }}">{{ 'lorve_landing.view_all' | t }} →</a>
+    </div>
+    <div class="lorve-home-v05__product-grid">
+      {% assign best_seller_handles = 'iced-clasp-cuban-gold-8mm|iced-clasp-cuban-silver-8mm|iced-clasp-cuban-bracelet-gold-8mm|iced-clasp-cuban-silver-6mm' | split: '|' %}
+      {% for best_seller_handle in best_seller_handles %}
+        {% assign product = all_products[best_seller_handle] %}
+        {% if product == blank %}
+          {% assign product = best_collection.products[forloop.index0] %}
+        {% endif %}
+        <a class="lorve-home-v05__product-card" href="{{ product.url }}">
+          <div class="lorve-home-v05__product-media">
+            {% if product.featured_image %}
+              {{ product.featured_image | image_url: width: 760 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw' }}
+            {% else %}
+              {{ 'product-1' | placeholder_svg_tag: 'lorve-home-v05__placeholder' }}
+            {% endif %}
+          </div>
+          <h3>{{ product.title }}</h3>
+          {% if product.selected_or_first_available_variant.sku != blank %}<span>SKU: {{ product.selected_or_first_available_variant.sku }}</span>{% endif %}
+          <strong>{{ product.price | money }}</strong>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="lorve-home-v05__types lorve-home-v05__inner" aria-labelledby="lorve-types-title">
+    <div class="lorve-home-v05__section-head lorve-home-v05__section-head--types">
+      <h2 id="lorve-types-title">SHOP BY CHAIN TYPE</h2>
+      <div class="lorve-home-v05__carousel-controls" aria-label="Chain type carousel controls">
+        <button type="button" data-lorve-carousel-prev aria-label="Previous chain types">‹</button>
+        <button type="button" data-lorve-carousel-next aria-label="Next chain types">›</button>
+      </div>
+    </div>
+    <div class="lorve-home-v05__type-track" data-lorve-type-track>
+      {% assign type_names = 'Cuban|Miami Cuban|Rope|Figaro|Tennis|Box|Franco|Slim & Dainty' | split: '|' %}
+      {% assign type_handles = 'chains-cuban|chains-miami-cuban|chains-rope|chains-figaro|chains-tennis|chains-box|chains-franco|chains-slim-dainty' | split: '|' %}
+      {% for type_name in type_names %}
+        {% assign type_handle = type_handles[forloop.index0] %}
+        {% assign tile_collection = collections[type_handle] %}
+        {% assign tile_product = tile_collection.products.first | default: all_collection.products[forloop.index0] %}
+        {% assign tile_image = tile_collection.image | default: tile_product.featured_image %}
+        <a href="{{ routes.collections_url }}/{{ type_handles[forloop.index0] }}" class="lorve-home-v05__type-card">
+          <div class="lorve-home-v05__type-media">
+            {% if tile_image %}
+              {{ tile_image | image_url: width: 620 | image_tag: loading: 'lazy', widths: '240, 360, 480, 620', sizes: '(min-width: 990px) 16vw, 62vw' }}
+            {% else %}
+              {{ 'product-2' | placeholder_svg_tag: 'lorve-home-v05__placeholder' }}
+            {% endif %}
+          </div>
+          <div class="lorve-home-v05__type-label">
+            <h3>{{ type_name }}{% if tile_collection.products_count > 0 %}<sup>{{ tile_collection.products_count }}</sup>{% endif %}</h3>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="lorve-home-v05__members" aria-labelledby="lorve-members-title">
+    <div class="lorve-home-v05__inner">
+      <div class="lorve-home-v05__section-head lorve-home-v05__section-head--light">
+        <div><p class="lorve-home-v05__eyebrow">{{ 'lorve_landing.member_eyebrow' | t }}</p><h2 id="lorve-members-title">{{ 'lorve_landing.members_title' | t }}</h2></div>
+        <a class="lorve-home-v05__button lorve-home-v05__button--light" href="{{ routes.account_login_url }}">{{ 'lorve_landing.member_cta' | t }}</a>
+      </div>
+      <a class="lorve-home-v05__member-logo" href="{{ routes.account_login_url }}">
+        <img src="{{ 'lorve-logo-wordmark.png' | asset_url }}" alt="LORVÈ" width="2048" height="1024" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <section class="lorve-home-v05__editorial lorve-home-v05__inner">
+    <a class="lorve-home-v05__editorial-card" href="{{ new_product.url | default: new_collection.url | default: routes.all_products_collection_url }}">
+      {% if new_product.featured_image %}{{ new_product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '50vw' }}{% else %}{{ 'product-4' | placeholder_svg_tag: 'lorve-home-v05__placeholder' }}{% endif %}
+      <h2>{{ 'lorve_landing.new_arrivals' | t }}</h2><span>{{ 'lorve_landing.shop_now' | t }} →</span>
+    </a>
+    <a class="lorve-home-v05__editorial-card" href="{{ hot_product.url | default: hot_collection.url | default: routes.all_products_collection_url }}">
+      {% if hot_product.featured_image %}{{ hot_product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '50vw' }}{% else %}{{ 'product-5' | placeholder_svg_tag: 'lorve-home-v05__placeholder' }}{% endif %}
+      <h2>{{ 'lorve_landing.hot_picks' | t }}</h2><span>{{ 'lorve_landing.shop_now' | t }} →</span>
+    </a>
+  </section>
+
+  <section class="lorve-home-v05__premium lorve-home-v05__inner">
+    <a class="lorve-home-v05__premium-card lorve-home-v05__premium-card--wide" href="{{ routes.collections_url }}/premium-collection">
+      <img src="{{ 'lorve-diamond-premium.png' | asset_url }}" loading="lazy" width="1024" height="1090" alt="{{ 'lorve_landing.premium_title' | t | escape }}">
+      <div><p class="lorve-home-v05__eyebrow">{{ 'lorve_landing.fine_jewelry' | t }}</p><h2>{{ 'lorve_landing.premium_title' | t }}</h2><span>{{ 'lorve_landing.shop_premium' | t }} →</span></div>
+    </a>
+    <a class="lorve-home-v05__premium-card" href="{{ routes.collections_url }}/custom-orders">
+      <img src="{{ 'lorve-diamond-campaign-ring-woman.png' | asset_url }}" loading="lazy" width="1024" height="1024" alt="{{ 'lorve_landing.customize_title' | t | escape }}">
+      <div><p class="lorve-home-v05__eyebrow">{{ 'lorve_landing.made_for_you' | t }}</p><h2>{{ 'lorve_landing.customize_title' | t }}</h2><span>{{ 'lorve_landing.start_customizing' | t }} →</span></div>
+    </a>
+  </section>
+
+  <section class="lorve-home-v05__about lorve-home-v05__inner" aria-labelledby="lorve-about-title">
+    <div class="lorve-home-v05__about-media">
+      <img src="{{ 'lorve-diamond-campaign-water-necklace.png' | asset_url }}" loading="lazy" width="1904" height="2544" alt="{{ 'lorve_landing.about_campaign_alt' | t | escape }}">
+    </div>
+    <div>
+      <p class="lorve-home-v05__eyebrow">LORVÈ</p>
+      <h2 id="lorve-about-title">{{ 'lorve_landing.about_title' | t }}</h2>
+      <p>{{ 'lorve_landing.about_body' | t }}</p>
+      <div class="lorve-home-v05__contacts">
+        <a href="https://wa.me/8617720992445" target="_blank" rel="noopener">{{ 'lorve_landing.whatsapp' | t }}</a>
+        <span aria-disabled="true">{{ 'lorve_landing.tiktok_coming_soon' | t }}</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% stylesheet %}
+  [id$="__section_Fh7TFQ"] .section { --section-min-height: 640px !important; min-height: 640px !important; height: 640px !important; max-height: 640px !important; }
+  [id$="__section_Fh7TFQ"] .hero-wrap { min-height: 640px !important; height: 640px !important; max-height: 640px !important; align-items: flex-start; text-align: left; padding: 56px 64px; }
+  [id$="__section_Fh7TFQ"] .countdown-row { justify-content: flex-start; width: auto; margin-bottom: 18px; }
+  [id$="__section_Fh7TFQ"] .hero-title { font-size: clamp(48px, 6vw, 78px); line-height: 1; margin-bottom: 18px; }
+  [id$="__section_Fh7TFQ"] .hero-btn-wrap { margin-top: 0; }
+  [id$="__section_AD6EVQ"] h2 { font-size: 0 !important; }
+  [id$="__section_AD6EVQ"] h2::after { content: "FIND YOUR OWN CHAIN"; display: block; font-size: 30px; }
+  .lorve-home-v05 { background: #fff; color: #0d0d0d; }
+  .lorve-home-v05 * { box-sizing: border-box; }
+  .lorve-home-v05 a { color: inherit; text-decoration: none; }
+  .lorve-home-v05__inner { width: min(1344px, calc(100% - 48px)); margin-inline: auto; }
+  .lorve-home-v05__taxonomy { display: none; background: #f6f6f4; padding: 32px 24px; }
+  .lorve-home-v05__search-panel { max-width: 1344px; min-height: 496px; margin: auto; padding: 28px; border: 1px solid #d6d6d1; border-radius: 16px; background: #fff; }
+  .lorve-home-v05 h2 { margin: 0; font-size: clamp(28px, 3vw, 42px); line-height: 1.05; }
+  .lorve-home-v05__search-panel h2 { font-size: 28px; }
+  .lorve-home-v05__lede { margin: 7px 0 24px; color: #595959; font-size: 14px; }
+  .lorve-home-v05__eyebrow { margin: 0 0 10px; color: #525252; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .lorve-home-v05__choice-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .lorve-home-v05__choice-row[hidden] { display: none; }
+  .lorve-home-v05__choice-row button { min-height: 56px; padding: 0 22px; border: 1px solid #d6d6d1; border-radius: 10px; background: #fff; color: #141414; cursor: pointer; }
+  .lorve-home-v05__choice-row button[aria-pressed="true"] { border: 2px solid #0f0f0f; font-weight: 800; }
+  .lorve-home-v05__search-controls { display: grid; grid-template-columns: 1.35fr 1fr .9fr; gap: 16px; margin-top: 14px; }
+  .lorve-home-v05__finish, .lorve-home-v05__path { min-height: 72px; margin: 0; padding: 14px 20px; border: 1px solid #d6d6d1; border-radius: 10px; }
+  .lorve-home-v05__finish legend, .lorve-home-v05__path span { display: block; padding: 0; font-size: 11px; font-weight: 800; }
+  .lorve-home-v05__finish label { display: inline-flex; align-items: center; gap: 5px; margin: 7px 14px 0 0; font-size: 12px; }
+  .lorve-home-v05__path strong { display: block; margin-top: 7px; font-size: 12px; }
+  .lorve-home-v05__search-link, .lorve-home-v05__button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; background: #0f0f0f; color: #fff !important; font-size: 12px; }
+  .lorve-home-v05__search-link { border-radius: 10px; justify-content: space-between; }
+  .lorve-home-v05__build { display: grid; grid-template-columns: 1fr 1fr; min-height: 330px; margin-block: 36px 22px; padding: 0; background: #090909; color: #fff; }
+  .lorve-home-v05__build-media { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; min-height: 330px; background: #202020; overflow: hidden; }
+  .lorve-home-v05__about-media { min-height: 560px; background: #202020; overflow: hidden; }
+  .lorve-home-v05__build-media img, .lorve-home-v05__about-media img, .lorve-home-v05__editorial-card > img, .lorve-home-v05__premium-card > img { width: 100%; height: 100%; object-fit: cover; }
+  .lorve-home-v05__build-image--main { grid-row: 1 / -1; object-position: center 58%; }
+  .lorve-home-v05__build-image--layered { object-position: center 38%; }
+  .lorve-home-v05__build-image--cross { object-position: center 44%; }
+  .lorve-home-v05__build-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(28px, 4vw, 58px); background: #090909; }
+  .lorve-home-v05__build-copy h2 { max-width: 580px; font-size: clamp(28px, 3vw, 44px); font-weight: 500; letter-spacing: .04em; }
+  .lorve-home-v05__build-copy > p { max-width: 500px; margin: 14px 0 22px; color: #bebebe; font-size: 14px; line-height: 1.6; }
+  .lorve-home-v05__new-badge { display: inline-flex; align-items: center; min-height: 30px; margin-bottom: 18px; padding: 0 14px; background: #e53320; color: #fff; font-family: Wallpoet, sans-serif; font-size: 11px; letter-spacing: .12em; }
+  .lorve-home-v05__button--inverse { min-height: 48px; background: #fff; color: #111 !important; font-family: Wallpoet, sans-serif; font-weight: 700; letter-spacing: .08em; }
+  .lorve-home-v05__section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+  .lorve-home-v05__section-head > a { border-bottom: 1px solid; font-size: 12px; }
+  .lorve-home-v05__products, .lorve-home-v05__types { padding-block: 42px 64px; }
+  .lorve-home-v05__product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .lorve-home-v05__product-media { aspect-ratio: 1; overflow: hidden; background: #f0ede7; }
+  .lorve-home-v05__product-media img, .lorve-home-v05__type-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .lorve-home-v05__product-card:hover img, .lorve-home-v05__type-card:hover img { transform: scale(1.03); }
+  .lorve-home-v05__product-card h3 { min-height: 42px; margin: 14px 0 5px; font-size: 15px; line-height: 1.35; }
+  .lorve-home-v05__product-card span { display: block; color: #666; font-size: 11px; }
+  .lorve-home-v05__product-card strong { display: block; margin-top: 7px; font-size: 17px; }
+  .lorve-home-v05__section-head--types { align-items: center; }
+  .lorve-home-v05__section-head--types h2 { font-size: clamp(38px, 5vw, 66px); letter-spacing: -.035em; }
+  .lorve-home-v05__carousel-controls { display: flex; gap: 12px; }
+  .lorve-home-v05__carousel-controls button { width: 52px; height: 52px; border: 1px solid #bdbdbd; border-radius: 50%; background: #fff; color: #111; cursor: pointer; font-size: 32px; line-height: 1; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+  .lorve-home-v05__carousel-controls button:hover { border-color: #111; background: #111; color: #fff; }
+  .lorve-home-v05__type-track { display: flex; gap: 5px; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lorve-home-v05__type-track::-webkit-scrollbar { display: none; }
+  .lorve-home-v05__type-card { position: relative; flex: 0 0 clamp(280px, 29vw, 410px); min-width: 0; overflow: hidden; scroll-snap-align: start; background: #09141d; color: #fff !important; }
+  .lorve-home-v05__type-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #09141d; }
+  .lorve-home-v05__type-card::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgb(2 8 13 / 72%)); pointer-events: none; }
+  .lorve-home-v05__type-label { position: absolute; z-index: 1; right: 22px; bottom: 22px; left: 22px; display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+  .lorve-home-v05__type-card h3 { margin: 0; color: #fff; font-size: clamp(22px, 2.4vw, 34px); font-weight: 700; line-height: 1; }
+  .lorve-home-v05__type-card h3 sup { margin-left: 6px; font-size: 11px; font-weight: 500; vertical-align: super; }
+  .lorve-home-v05__type-label > span { flex: 0 0 auto; font-size: 30px; line-height: .8; }
+  .lorve-home-v05__members { padding: 52px 0 60px; background: #0d0d0d; color: #fff; }
+  .lorve-home-v05__section-head--light .lorve-home-v05__eyebrow { color: #b7b7b7; }
+  .lorve-home-v05__button--light { background: #fff; color: #111 !important; }
+  .lorve-home-v05__member-logo { display: flex; align-items: center; justify-content: center; min-height: 300px; overflow: hidden; border: 1px solid #292929; background: #050505; }
+  .lorve-home-v05__member-logo img { display: block; width: min(76%, 760px); height: auto; object-fit: contain; }
+  .lorve-home-v05__editorial { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 56px; }
+  .lorve-home-v05__editorial-card { position: relative; min-height: 520px; overflow: hidden; background: #efede7; }
+  .lorve-home-v05__editorial-card h2, .lorve-home-v05__editorial-card span { position: absolute; left: 24px; }
+  .lorve-home-v05__editorial-card h2 { bottom: 52px; color: #fff; text-shadow: 0 1px 12px #000; }
+  .lorve-home-v05__editorial-card span { bottom: 22px; color: #fff; font-size: 12px; }
+  .lorve-home-v05__premium { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding-bottom: 56px; }
+  .lorve-home-v05__premium-card { position: relative; min-height: 520px; overflow: hidden; background: #ebe8e0; }
+  .lorve-home-v05__premium-card > div { position: absolute; inset: auto 24px 24px; padding: 20px; background: rgb(255 255 255 / 90%); }
+  .lorve-home-v05__premium-card h2 { margin-bottom: 12px; }
+  .lorve-home-v05__premium-card span { font-size: 12px; }
+  .lorve-home-v05__about { display: grid; grid-template-columns: 1.3fr .9fr; gap: 0; padding-bottom: 64px; }
+  .lorve-home-v05__about > div:last-child { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 48px; background: #f5f2ec; }
+  .lorve-home-v05__about > div:last-child > p:not(.lorve-home-v05__eyebrow) { margin: 18px 0 26px; color: #5b5955; }
+  .lorve-home-v05__contacts { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+  .lorve-home-v05__contacts a, .lorve-home-v05__contacts span { border-bottom: 1px solid; font-size: 12px; }
+  .lorve-home-v05__contacts span { color: #777; }
+  .lorve-home-v05__placeholder { width: 100%; height: 100%; background: #efede7; }
+  @media (max-width: 900px) {
+    [id$="__section_Fh7TFQ"] .hero-wrap { padding-inline: 24px; }
+    .lorve-home-v05__search-controls { grid-template-columns: 1fr; }
+    .lorve-home-v05__build, .lorve-home-v05__about, .lorve-home-v05__premium { grid-template-columns: 1fr; }
+    .lorve-home-v05__product-grid { grid-template-columns: repeat(2, 1fr); }
+    .lorve-home-v05__member-logo { min-height: 260px; }
+  }
+  @media (max-width: 640px) {
+    [id$="__section_Fh7TFQ"] .section, [id$="__section_Fh7TFQ"] .hero-wrap { --section-min-height: 560px !important; min-height: 560px !important; height: 560px !important; max-height: 560px !important; }
+    [id$="__section_Fh7TFQ"] .countdown-row { align-items: flex-start; flex-direction: column; }
+    [id$="__section_Fh7TFQ"] .countdown-box { padding: 13px 24px; font-size: 26px; }
+    .lorve-home-v05__inner { width: min(100% - 28px, 1344px); }
+    .lorve-home-v05__taxonomy { padding-inline: 14px; }
+    .lorve-home-v05__search-panel { padding: 20px 16px; }
+    .lorve-home-v05__choice-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
+    .lorve-home-v05__choice-row button { flex: 0 0 auto; min-height: 48px; }
+    .lorve-home-v05__finish label { margin-right: 8px; }
+    .lorve-home-v05__build { margin-block: 18px; }
+    .lorve-home-v05__build-media, .lorve-home-v05__about-media { min-height: 360px; }
+    .lorve-home-v05__build-copy, .lorve-home-v05__about > div:last-child { padding: 28px 20px; }
+    .lorve-home-v05__section-head--types h2 { font-size: 34px; }
+    .lorve-home-v05__carousel-controls { gap: 8px; }
+    .lorve-home-v05__carousel-controls button { width: 44px; height: 44px; }
+    .lorve-home-v05__type-card { flex-basis: 78vw; }
+    .lorve-home-v05__editorial { grid-template-columns: 1fr; gap: 14px; padding-block: 32px; }
+    .lorve-home-v05__editorial-card, .lorve-home-v05__premium-card { min-height: 410px; }
+    .lorve-home-v05__section-head { align-items: flex-start; }
+  }
+  .lorve-home-v05 h2 { font-size: clamp(20px, 2vw, 28px); }
+  .lorve-home-v05__build { grid-template-columns: 58% 42%; height: 190px; min-height: 0; max-height: 190px; margin-block: 24px 8px; overflow: hidden; }
+  .lorve-home-v05__build-media { height: 190px; min-height: 0; max-height: 190px; }
+  .lorve-home-v05__build-copy { padding: 20px 26px; }
+  .lorve-home-v05__build-copy h2 { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: .01em; }
+  .lorve-home-v05__build-copy > p { margin: 8px 0 12px; font-size: 12px; line-height: 1.4; }
+  .lorve-home-v05__new-badge { min-height: 22px; margin-bottom: 8px; padding-inline: 10px; font-size: 9px; }
+  .lorve-home-v05__button--inverse { min-height: 36px; padding-inline: 16px; font-size: 10px; }
+  .lorve-home-v05__section-head { align-items: center; margin-bottom: 14px; }
+  .lorve-home-v05__products, .lorve-home-v05__types { padding-block: 28px 34px; }
+  .lorve-home-v05__section-head--types h2 { font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.02em; }
+  .lorve-home-v05__carousel-controls { gap: 6px; }
+  .lorve-home-v05__carousel-controls button { width: 36px; height: 36px; font-size: 22px; }
+  .lorve-home-v05__type-track { gap: 8px; }
+  .lorve-home-v05__type-card { flex-basis: clamp(180px, 16vw, 230px); }
+  .lorve-home-v05__type-media { height: 180px; aspect-ratio: auto; }
+  .lorve-home-v05__type-label { right: 12px; bottom: 12px; left: 12px; }
+  .lorve-home-v05__type-card h3 { font-size: 16px; }
+  .lorve-home-v05__type-label > span { font-size: 20px; }
+  .lorve-home-v05__members { padding: 30px 0 34px; }
+  .lorve-home-v05__member-logo { min-height: 220px; }
+  .lorve-home-v05__editorial { grid-template-columns: 1fr 1fr; gap: 10px; padding-block: 30px; }
+  .lorve-home-v05__editorial-card { height: 240px; min-height: 0; max-height: 240px; }
+  .lorve-home-v05__editorial-card h2, .lorve-home-v05__editorial-card span { left: 16px; }
+  .lorve-home-v05__editorial-card h2 { bottom: 38px; font-size: 22px; }
+  .lorve-home-v05__editorial-card span { bottom: 15px; font-size: 10px; }
+  .lorve-home-v05__premium { gap: 10px; padding-bottom: 30px; }
+  .lorve-home-v05__premium-card { height: 300px; min-height: 0; max-height: 300px; }
+  .lorve-home-v05__premium-card > div { inset: auto 14px 14px; padding: 14px; }
+  .lorve-home-v05__about { grid-template-columns: 1.2fr .8fr; padding-bottom: 36px; }
+  .lorve-home-v05__about-media { height: 360px; min-height: 0; max-height: 360px; }
+  .lorve-home-v05__about > div:last-child { padding: 28px; }
+  @media (max-width: 640px) {
+    .lorve-home-v05__build { grid-template-columns: 62% 38%; height: 168px; min-height: 0; max-height: 168px; }
+    .lorve-home-v05__build-media { height: 168px; min-height: 0; max-height: 168px; }
+    .lorve-home-v05__build-copy { padding: 16px; }
+    .lorve-home-v05__build-copy > p { display: none; }
+    .lorve-home-v05__build-copy h2 { font-size: 18px; }
+    .lorve-home-v05__type-card { flex-basis: 62vw; }
+    .lorve-home-v05__type-media { height: 160px; }
+    .lorve-home-v05__editorial { grid-template-columns: 1fr 1fr; gap: 8px; padding-block: 22px; }
+    .lorve-home-v05__editorial-card { height: 180px; min-height: 0; max-height: 180px; }
+    .lorve-home-v05__editorial-card h2 { bottom: 32px; font-size: 16px; }
+    .lorve-home-v05__premium { grid-template-columns: 1fr 1fr; }
+    .lorve-home-v05__premium-card { height: 220px; min-height: 0; max-height: 220px; }
+    .lorve-home-v05__member-logo { min-height: 180px; }
+    .lorve-home-v05__about { grid-template-columns: 1fr; }
+    .lorve-home-v05__about-media { height: 260px; min-height: 0; max-height: 260px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const root = document.querySelector('[data-lorve-home-v05]');
+    if (!root) return;
+    const categoryButtons = [...root.querySelectorAll('[data-lorve-categories] button')];
+    const groups = [...root.querySelectorAll('[data-lorve-options]')];
+    const path = root.querySelector('[data-lorve-path]');
+    const search = root.querySelector('[data-lorve-search]');
+    let category = 'chains';
+    let selectedButton = groups.find((group) => group.dataset.lorveOptions === category)?.querySelector('button');
+
+    const labelFor = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+    const update = () => {
+      const finish = root.querySelector('input[type="radio"]:checked')?.value || 'Gold';
+      const type = selectedButton?.textContent.trim() || '';
+      path.textContent = `${labelFor(category)} / ${type} / ${finish}`;
+      if (selectedButton) {
+        const destination = new URL(selectedButton.dataset.url, window.location.origin);
+        destination.searchParams.set('filter.v.option.finish', finish);
+        search.href = `${destination.pathname}${destination.search}`;
+      }
+    };
+
+    categoryButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        category = button.dataset.category;
+        categoryButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        groups.forEach((group) => { group.hidden = group.dataset.lorveOptions !== category; });
+        const activeGroup = groups.find((group) => group.dataset.lorveOptions === category);
+        selectedButton = activeGroup?.querySelector('button') || null;
+        activeGroup?.querySelectorAll('button').forEach((item, index) => item.setAttribute('aria-pressed', String(index === 0)));
+        update();
+      });
+    });
+
+    groups.forEach((group) => group.querySelectorAll('button').forEach((button) => {
+      button.addEventListener('click', () => {
+        group.querySelectorAll('button').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        selectedButton = button;
+        update();
+      });
+    }));
+    root.querySelectorAll('input[type="radio"]').forEach((radio) => radio.addEventListener('change', update));
+
+    const typeTrack = root.querySelector('[data-lorve-type-track]');
+    const previousTypes = root.querySelector('[data-lorve-carousel-prev]');
+    const nextTypes = root.querySelector('[data-lorve-carousel-next]');
+    const moveTypeTrack = (direction) => {
+      if (!typeTrack) return;
+      const firstCard = typeTrack.querySelector('.lorve-home-v05__type-card');
+      const distance = firstCard ? firstCard.getBoundingClientRect().width + 5 : typeTrack.clientWidth * 0.8;
+      typeTrack.scrollBy({ left: distance * direction, behavior: 'smooth' });
+    };
+    previousTypes?.addEventListener('click', () => moveTypeTrack(-1));
+    nextTypes?.addEventListener('click', () => moveTypeTrack(1));
+
+    update();
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "LORVE landing V0.5",
+  "settings": [],
+  "presets": [{ "name": "LORVE landing V0.5" }]
+}
+{% endschema %}
