@@ -1,0 +1,210 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "lorve_first_order_banner": {
+      "type": "lorve-first-order-banner",
+      "settings": {}
+    },
+    "section_Fh7TFQ": {
+      "type": "section",
+      "blocks": {
+        "custom_liquid_wMAanr": {
+          "type": "custom-liquid",
+          "name": "t:names.custom_liquid",
+          "settings": {
+            "custom_liquid": "<style>\n.hero-wrap {\n  width: 100%;\n  min-height: 100vh;\n  height: 100vh;\n  max-height: 100vh;\n  display: flex;\n  flex-direction: column;\n  justify-content: flex-start; /* 核心：内容从顶部开始排布，不再垂直居中 */\n  align-items: center;\n  text-align: center;\n  padding: 120px 24px 24px; /* 调整第一个数值：padding-top，控制向上/向下，数字越大越往下；越小越往上 */\n  box-sizing: border-box;\n  position: relative;\n  top: 0;\n  left: 0;\n  margin: 0;\n  overflow: hidden;\n}\n.countdown-row {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 14px;\n  margin-bottom: 28px;\n  flex-wrap: wrap;\n  width: 100%;\n}\n.countdown-text {\n  color: #fff;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  font-size: 22px;\n  font-weight: 600;\n}\n.countdown-box {\n  display: inline-block;\n  background: rgba(0, 0, 0, 0.55);\n  color: #fff;\n  padding: 18px 42px;\n  border-radius: 99px;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  font-size: 36px;\n  font-weight: 800;\n  letter-spacing: 2px;\n  animation: breatheCount 1.2s ease-in-out infinite;\n}\n@keyframes breatheCount {\n  0% { box-shadow: 0 0 8px 3px rgba(255,255,255,0.45); transform: scale(1); }\n  50% { box-shadow: 0 0 24px 8px rgba(255,255,255,0.75); transform: scale(1.02); }\n  100% { box-shadow: 0 0 8px 3px rgba(255,255,255,0.45); transform: scale(1); }\n}\n.hero-title {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  font-weight: 900;\n  letter-spacing: 2px;\n  color: #fff;\n  text-shadow: none;\n  font-size: clamp(33.6px, 6.3vw, 78.4px);\n  margin: 0 0 24px 0;\n  line-height: 1.2;\n}\n.hero-btn-wrap {\n  margin-top: 16px;\n}\n.hero-btn {\n  display: inline-block;\n  padding: 16px 42px;\n  border-radius: 999px;\n  background: #fff;\n  color: #000;\n  text-decoration: none;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  font-weight: 600;\n  letter-spacing: 1px;\n  transition: all 0.3s ease;\n  animation: liveBreathe 1.8s ease-in-out infinite;\n}\n@keyframes liveBreathe {\n  0% {\n    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);\n  }\n  70% {\n    box-shadow: 0 0 0 16px rgba(255, 255, 255, 0);\n  }\n  100% {\n    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);\n  }\n}\n.hero-btn:hover {\n  background: #000;\n  color: #fff;\n  animation: none;\n}\n</style>\n<div class=\"hero-wrap\">\n  <div class=\"countdown-row\">\n    <span class=\"countdown-text\">The new member gift will close in</span>\n    <div class=\"countdown-box\" id=\"countdown\">LOADING...</div>\n  </div>\n  <h1 class=\"hero-title\">LABOR DAY<br>STREAMING</h1>\n  <div class=\"hero-btn-wrap\">\n    <a href=\"/pages/live-sale\" class=\"hero-btn\">TAP TO BUY</a>\n  </div>\n</div>\n<script>\nconst FOUR_HOUR_MS = 4 * 60 * 60 * 1000;\nconst pageLoadTs = Date.now();\nlet lastSec = null;\nfunction renderCountdown() {\n  const timeElapsed = Date.now() - pageLoadTs;\n  let remainMs = FOUR_HOUR_MS - timeElapsed;\n  if (remainMs > FOUR_HOUR_MS) {\n    remainMs = FOUR_HOUR_MS;\n  }\n  if (remainMs <= 0) {\n    document.getElementById(\"countdown\").textContent = \"ENDED\";\n    return;\n  }\n  const remainTotalSec = Math.floor(remainMs / 1000);\n  if (lastSec !== null && remainTotalSec > lastSec) {\n    return;\n  }\n  lastSec = remainTotalSec;\n  const hours = Math.floor(remainMs / (1000 * 60 * 60));\n  const mins = Math.floor((remainMs / (1000 * 60)) % 60);\n  const secs = Math.floor((remainMs / (1000 * 60)) % 60);\n  const hh = String(hours).padStart(2, \"0\");\n  const mm = String(mins).padStart(2, \"0\");\n  const ss = String(secs).padStart(2, \"0\");\n  document.getElementById(\"countdown\").textContent = `${hh}:${mm}:${ss}`;\n}\nrenderCountdown();\nsetInterval(renderCountdown, 1000);\n</script>"
+          },
+          "blocks": {}
+        },
+        "text_rp4af4": {
+          "type": "text",
+          "name": "t:names.text",
+          "settings": {
+            "text": "",
+            "width": "fit-content",
+            "max_width": "narrow",
+            "alignment": "left",
+            "type_preset": "paragraph",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "{{ settings.color_palette.background }}",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "custom_liquid_wMAanr",
+        "text_rp4af4"
+      ],
+      "custom_css": [],
+      "name": "t:names.section",
+      "settings": {
+        "content_direction": "row",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 100,
+        "section_width": "page-width",
+        "section_height": "full-screen",
+        "section_height_custom": 100,
+        "background_media": "video",
+        "background_color": "#1a3a42",
+        "video": "shopify://files/videos/分镜2·S3a+A+B·电车到站·建筑师·工人 v4.mp4",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 100,
+        "padding-block-end": 100
+      }
+    },
+    "lorve_find_chain": {
+      "type": "lorve-find-chain",
+      "settings": {
+        "background_video": "shopify://files/videos/镜头2-链节水流-横移推进.mp4",
+        "overlay_opacity": 70
+      }
+    },
+    "section_AD6EVQ": {
+      "type": "section",
+      "blocks": {
+        "custom_liquid_3zDaCE": {
+          "type": "custom-liquid",
+          "name": "t:names.custom_liquid",
+          "settings": {
+            "custom_liquid": "<div style=\"background:transparent; padding:28px; border-radius:16px; font-family:Arial, sans-serif; color:#fff; position:relative; overflow:hidden;\">\n\n  <!-- 鼠标跟随柔和光晕层 -->\n  <div id=\"soft-follow-light\" style=\"position:absolute; top:0; left:0; width:220px; height:220px; background:radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%); filter:blur(28px); pointer-events:none; z-index:1; opacity:0; transition:opacity 0.35s ease;\"></div>\n\n  <!-- 内容层 -->\n  <div style=\"position:relative; z-index:2;\">\n    <h2 style=\"font-size:30px; margin:0 0 6px 0; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,0.35);\">FIND YOUR JEWELRY</h2>\n    <p style=\"color:#eee; margin:0 0 20px 0; font-size:14px; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">Choose a category, then follow the next level of the category tree.</p>\n\n    <!-- 一级分类 CATEGORY -->\n    <div style=\"margin-bottom:20px;\">\n      <p style=\"font-weight:bold; color:#fff; font-size:14px; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">CATEGORY</p>\n      <div id=\"cat-wrap\" style=\"display:flex; flex-wrap:wrap; gap:10px;\">\n        <button data-val=\"Sale\" class=\"btn-flat water-btn\"><span>SALE</span></button>\n        <button data-val=\"Chains\" class=\"btn-flat water-btn\"><span>CHAINS</span></button>\n        <button data-val=\"Bracelets\" class=\"btn-flat water-btn active\"><span>BRACELETS</span></button>\n        <button data-val=\"Pendants\" class=\"btn-flat water-btn\"><span>PENDANTS</span></button>\n        <button data-val=\"Sets\" class=\"btn-flat water-btn\"><span>SETS</span></button>\n        <button data-val=\"Earrings\" class=\"btn-flat water-btn\"><span>EARRINGS</span></button>\n        <button data-val=\"Rings\" class=\"btn-flat water-btn\"><span>RINGS</span></button>\n        <button data-val=\"Premium\" class=\"btn-flat water-btn\"><span>PREMIUM</span></button>\n      </div>\n    </div>\n\n    <!-- 二级分类 CHAIN TYPE -->\n    <div style=\"margin-bottom:20px;\">\n      <p style=\"font-weight:bold; color:#fff; font-size:14px; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">CHAIN TYPE</p>\n      <div id=\"chain-wrap\" style=\"display:flex; flex-wrap:wrap; gap:10px;\">\n        <button data-val=\"Cuban\" class=\"btn-flat water-btn\"><span>Cuban</span></button>\n        <button data-val=\"Miami Cuban\" class=\"btn-flat water-btn\"><span>Miami Cuban</span></button>\n        <button data-val=\"Rope\" class=\"btn-flat water-btn\"><span>Rope</span></button>\n        <button data-val=\"Figaro\" class=\"btn-flat water-btn\"><span>Figaro</span></button>\n        <button data-val=\"Tennis\" class=\"btn-flat water-btn active\"><span>Tennis</span></button>\n        <button data-val=\"Box\" class=\"btn-flat water-btn\"><span>Box</span></button>\n        <button data-val=\"Franco\" class=\"btn-flat water-btn\"><span>Franco</span></button>\n        <button data-val=\"Slim & Dainty\" class=\"btn-flat water-btn\"><span>Slim & Dainty</span></button>\n      </div>\n    </div>\n\n    <!-- 三级 FINISH -->\n    <div style=\"display:grid; grid-template-columns:1fr 1fr 220px; gap:14px;\">\n      <div style=\"border:1px solid rgba(255,255,255,0.25); border-radius:12px; padding:14px; background:rgba(255,255,255,0.08); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);\">\n        <p style=\"font-weight:bold; margin:0 0 10px 0; font-size:14px; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">FINISH</p>\n        <label style=\"margin-right:10px;font-size:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);\"><input type=\"radio\" name=\"finish\" value=\"Gold\" checked> Gold</label>\n        <label style=\"margin-right:10px;font-size:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);\"><input type=\"radio\" name=\"finish\" value=\"Silver\"> Silver</label>\n        <label style=\"margin-right:10px;font-size:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);\"><input type=\"radio\" name=\"finish\" value=\"Rose Gold\"> Rose Gold</label>\n        <label style=\"font-size:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);\"><input type=\"radio\" name=\"finish\" value=\"Iced Out\"> Iced Out</label>\n      </div>\n      <div style=\"border:1px solid rgba(255,255,255,0.25); border-radius:12px; padding:14px; background:rgba(255,255,255,0.08); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);\">\n        <p style=\"font-weight:bold; margin:0; font-size:14px; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">SELECTED PATH</p>\n        <p id=\"path-text\" style=\"margin:4px 0 0 0; font-size:14px;color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">Bracelets / Tennis / Gold</p>\n      </div>\n      <button id=\"search-btn\" style=\"background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:12px; font-size:14px; font-weight:bold; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); transition:all 0.25s ease;\">SEARCH PRODUCTS →</button>\n    </div>\n  </div>\n</div>\n\n<!-- 产品结果容器 -->\n<div id=\"product-grid\" style=\"margin-top:28px; display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;\"></div>\n<div id=\"loading\" style=\"display:none;color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">Loading products...</div>\n<div id=\"noresult\" style=\"display:none;color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.3);\">No matching jewelry found</div>\n\n<style>\n  /* 扁平透明磨砂按钮 */\n  .btn-flat {\n    border: 1px solid rgba(255, 255, 255, 0.25);\n    border-radius: 10px;\n    padding: 14px 20px;\n    font-size: 14px;\n    font-weight: 700;\n    letter-spacing: 0.5px;\n    cursor: pointer;\n    background: rgba(255, 255, 255, 0.1);\n    backdrop-filter: blur(10px);\n    -webkit-backdrop-filter: blur(10px);\n    color: #fff;\n    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);\n    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;\n    position: relative;\n    overflow: hidden;\n  }\n\n  /* 按钮文字 */\n  .btn-flat span {\n    position: relative;\n    z-index: 3;\n  }\n\n  /* 按钮表面极轻水膜 */\n  .water-btn::before {\n    content: \"\";\n    position: absolute;\n    inset: 0;\n    border-radius: 10px;\n    background:\n      radial-gradient(circle at 25% 25%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 16%),\n      radial-gradient(circle at 75% 70%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 18%);\n    opacity: 0.45;\n    z-index: 1;\n    pointer-events: none;\n    transition: opacity 0.35s ease;\n  }\n\n  /* 主水珠 */\n  .water-drop {\n    position: absolute;\n    top: 32%;\n    left: -22px;\n    width: 9px;\n    height: 9px;\n    border-radius: 50%;\n    background:\n      radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 25%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0) 70%);\n    box-shadow:\n      inset -2px -2px 4px rgba(0,0,0,0.08),\n      inset 2px 2px 4px rgba(255,255,255,0.6),\n      0 0 6px rgba(255,255,255,0.45);\n    z-index: 2;\n    pointer-events: none;\n    animation: dropletMove 4.2s ease-in-out infinite;\n  }\n\n  /* 小水珠跟随 */\n  .water-drop::after {\n    content: \"\";\n    position: absolute;\n    top: 18px;\n    left: 2px;\n    width: 4px;\n    height: 4px;\n    border-radius: 50%;\n    background: radial-gradient(circle at 30% 30%, #fff 0%, rgba(255,255,255,0.4) 40%, rgba(255,255,255,0) 70%);\n    box-shadow: 0 0 4px rgba(255,255,255,0.35);\n    animation: smallDrop 4.2s ease-in-out infinite;\n  }\n\n  /* 水珠湿润拖痕 */\n  .drop-wet-trail {\n    position: absolute;\n    top: 34%;\n    left: -40px;\n    width: 34px;\n    height: 3px;\n    background: linear-gradient(90%, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 40%, rgba(255,255,255,0) 100%);\n    border-radius: 50%;\n    filter: blur(1.5px);\n    z-index: 2;\n    pointer-events: none;\n    animation: trailMove 4.2s ease-in-out infinite;\n  }\n\n  /* 水珠划过按钮 */\n  @keyframes dropletMove {\n    0% { left: -22px; top: 32%; }\n    48% { left: 100%; top: 48%; }\n    52% { left: 100%; top: 62%; }\n    100% { left: -22px; top: 78%; }\n  }\n\n  /* 小水珠滞后跟随 */\n  @keyframes smallDrop {\n    0% { opacity: 0; transform: scale(0.6); }\n    20% { opacity: 0.9; transform: scale(1); }\n    100% { opacity: 0.3; transform: scale(0.7); }\n  }\n\n  /* 湿润拖痕 */\n  @keyframes trailMove {\n    0% { left: -40px; top: 32%; opacity: 0; }\n    10% { opacity: 0.7; }\n    48% { left: 100%; top: 48%; opacity: 0.25; }\n    100% { left: -40px; top: 78%; opacity: 0; }\n  }\n\n  /* 悬浮：水滴消失，按钮变为真实金属质感 + 文字黑色 */\n  .water-btn:hover .water-drop,\n  .water-btn:hover .drop-wet-trail {\n    animation: none;\n    opacity: 0;\n  }\n\n  .water-btn:hover::before {\n    opacity: 0;\n  }\n\n  .water-btn:hover {\n    background: linear-gradient(145deg, #ffffff 0%, #f1f1f1 35%, #d6d6d6 100%);\n    border-color: rgba(255,255,255,0.5);\n    box-shadow:\n      inset 0 1px 0 rgba(255,255,255,0.9),\n      inset 0 -3px 0 rgba(0,0,0,0.12),\n      0 4px 14px rgba(0,0,0,0.25);\n    transform: translateY(-1px);\n  }\n\n  .water-btn:hover span {\n    color: #111;\n    text-shadow: none;\n  }\n\n  /* 点击：金属按键下沉 */\n  .water-btn:active {\n    transform: translateY(0);\n    box-shadow:\n      inset 0 1px 0 rgba(255,255,255,0.6),\n      inset 0 -2px 0 rgba(0,0,0,0.15),\n      0 2px 8px rgba(0,0,0,0.2);\n  }\n\n  /* 选中态 */\n  .btn-flat.active {\n    background: rgba(255, 255, 255, 0.28);\n    border-color: rgba(255, 255, 255, 0.8);\n  }\n\n  #search-btn:hover {\n    background: rgba(255, 255, 255, 0.22);\n    border-color: rgba(255, 255, 255, 0.55);\n  }\n</style>\n\n<script>\nlet selected = {\n  category: \"Bracelets\",\n  chainType: \"Tennis\",\n  finish: \"Gold\"\n};\nlet allShopProducts = [];\n\nconst pathEl = document.getElementById(\"path-text\");\nconst catBtns = document.querySelectorAll(\"#cat-wrap .btn-flat\");\nconst chainBtns = document.querySelectorAll(\"#chain-wrap .btn-flat\");\nconst finishRadios = document.querySelectorAll('input[name=\"finish\"]');\nconst searchBtn = document.getElementById(\"search-btn\");\nconst productGrid = document.getElementById(\"product-grid\");\nconst loading = document.getElementById(\"loading\");\nconst noresult = document.getElementById(\"noresult\");\nconst followLight = document.getElementById(\"soft-follow-light\");\nconst filterPanel = document.querySelector(\"#cat-wrap\").closest(\"div\").parentElement;\n\nfunction updatePath(){\n  pathEl.innerText = selected.category + \" / \" + selected.chainType + \" / \" + selected.finish;\n}\n\nasync function loadAllProducts(){\n  loading.style.display = \"block\";\n  let page = 1;\n  allShopProducts = [];\n  while(true){\n    const res = await fetch(`/products.json?limit=250&page=${page}`);\n    const json = await res.json();\n    if(!json.products || json.products.length === 0) break;\n    allShopProducts = allShopProducts.concat(json.products);\n    page++;\n  }\n  loading.style.display = \"none\";\n}\n\n// 鼠标跟随柔和光晕\nfilterPanel.addEventListener(\"mousemove\", function(e){\n  const rect = filterPanel.getBoundingClientRect();\n  const x = e.clientX - rect.left;\n  const y = e.clientY - rect.top;\n\n  followLight.style.opacity = \"1\";\n  followLight.style.transform = `translate(${x - 110}px, ${y - 110}px)`;\n});\n\nfilterPanel.addEventListener(\"mouseleave\", function(){\n  followLight.style.opacity = \"0\";\n});\n\n// 为每个按钮添加自然水珠\ndocument.querySelectorAll(\".water-btn\").forEach(btn=>{\n  const drop = document.createElement(\"span\");\n  drop.className = \"water-drop\";\n  btn.appendChild(drop);\n\n  const trail = document.createElement(\"span\");\n  trail.className = \"drop-wet-trail\";\n  btn.appendChild(trail);\n});\n\ncatBtns.forEach(btn=>{\n  btn.onclick = ()=>{\n    catBtns.forEach(b=>b.classList.remove(\"active\"));\n    btn.classList.add(\"active\");\n    selected.category = btn.dataset.val;\n    updatePath();\n  }\n})\n\nchainBtns.forEach(btn=>{\n  btn.onclick = ()=>{\n    chainBtns.forEach(b=>b.classList.remove(\"active\"));\n    btn.classList.add(\"active\");\n    selected.chainType = btn.dataset.val;\n    updatePath();\n  }\n})\n\nfinishRadios.forEach(radio=>{\n  radio.onchange = ()=>{\n    selected.finish = radio.value;\n    updatePath();\n  }\n})\n\nsearchBtn.onclick = function(){\n  productGrid.innerHTML = \"\";\n  noresult.style.display = \"none\";\n\n  const products = allShopProducts.filter(p=>{\n    const allText = (p.title + \" \" + (p.body_html || \"\") + \" \" + (p.tags || \"\")).toLowerCase();\n    const catWord = selected.category.toLowerCase();\n    const chainWord = selected.chainType.toLowerCase();\n    const finishWord = selected.finish.toLowerCase();\n    return allText.includes(catWord) && allText.includes(chainWord) && allText.includes(finishWord);\n  })\n\n  if(!products.length){\n    noresult.style.display = \"block\";\n    return;\n  }\n\n  products.forEach(prod=>{\n    let imgSrc = prod.images[0]?.src || \"\";\n    let itemUrl = \"/products/\" + prod.handle;\n    let title = prod.title || \"\";\n    let price = prod.variants[0]?.price || \"\";\n\n    const card = document.createElement(\"div\");\n    card.innerHTML = '<div style=\"border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);backdrop-filter:blur(10px);color:#fff;\"><img src=\"'+imgSrc+'\" style=\"width:100%;aspect-ratio:1/1;object-fit:cover;\"><div style=\"padding:12px;\"><h4 style=\"margin:0;font-size:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);\">'+title+'</h4><p style=\"font-size:14px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);\">$'+price+'</p><a href=\"'+itemUrl+'\" style=\"display:block;text-align:center;background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);padding:8px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:bold;\">View Item</a></div></div>';\n    productGrid.appendChild(card);\n  })\n}\n\nupdatePath();\nloadAllProducts();\n</script>"
+          },
+          "blocks": {}
+        },
+        "text_td8VLT": {
+          "type": "text",
+          "name": "t:names.text",
+          "settings": {
+            "text": "",
+            "width": "fit-content",
+            "max_width": "narrow",
+            "alignment": "left",
+            "type_preset": "paragraph",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "{{ settings.color_palette.background }}",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "custom_liquid_3zDaCE",
+        "text_td8VLT"
+      ],
+      "disabled": true,
+      "custom_css": [],
+      "name": "t:names.section",
+      "settings": {
+        "content_direction": "row",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 100,
+        "section_width": "page-width",
+        "section_height": "custom",
+        "section_height_custom": 100,
+        "background_media": "video",
+        "background_color": "#1a3a42",
+        "video": "shopify://files/videos/镜头2-链节水流-横移推进.mp4",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 100,
+        "padding-block-end": 100
+      }
+    },
+    "lorve_landing_v05": {
+      "type": "lorve-landing-v05",
+      "settings": {}
+    },
+    "custom_liquid_mc7D4W": {
+      "type": "custom-liquid",
+      "disabled": true,
+      "name": "t:names.custom_liquid",
+      "settings": {
+        "custom_liquid": "<div style=\"width:100%; padding:0; margin:0;\">\n<iframe \nsrc=\"https://membershipcard-tawny.vercel.app\" \nwidth=\"100%\" \nheight=\"800px\"\nframeborder=\"0\"\nloading=\"lazy\"\ntitle=\"Member Exclusive Benefits\"\nstyle=\"border:none; width:100%; min‑height:700px;\">\n</iframe>\n</div>",
+        "background_color": "{{ settings.color_palette.foreground }}",
+        "section_width": "full-width",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "custom_liquid_YpNwxM": {
+      "type": "custom-liquid",
+      "disabled": true,
+      "name": "t:names.custom_liquid",
+      "settings": {
+        "custom_liquid": "<style>\n.vercel‑3d‑container {\n  width: 100%;\n  max-width: 960px;\n  margin: 0 auto;\n  background:#000000;\n  border-radius:10px;\n  overflow:hidden;\n}\n.vercel‑3d‑container iframe {\n  width: 100%;\n  height: 580px;\n  border: 0;\n  display:block;\n}\n</style>\n\n<div class=\"vercel‑3d‑container\">\n  <iframe src=\"https://3d-floating.vercel.app\" loading=\"lazy\"></iframe>\n</div>",
+        "background_color": "{{ settings.color_palette.foreground }}",
+        "section_width": "full-width",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    }
+  },
+  "order": [
+    "lorve_first_order_banner",
+    "section_Fh7TFQ",
+    "lorve_find_chain",
+    "section_AD6EVQ",
+    "lorve_landing_v05",
+    "custom_liquid_mc7D4W",
+    "custom_liquid_YpNwxM"
+  ]
+}

@@ -23,6 +23,40 @@
 -%}
 
 <div class="lorve-home-v05" data-lorve-home-v05>
+  <section
+    class="lorve-home-v05__first-order"
+    aria-labelledby="lorve-first-order-title"
+    data-lorve-first-order-campaign
+    data-login-url="{{ routes.account_login_url }}"
+    data-unlock-label="{{ 'lorve_landing.first_order_unlock' | t | escape }}"
+    data-shop-label="{{ 'lorve_landing.first_order_shop' | t | escape }}"
+    data-login-copy="{{ 'lorve_landing.first_order_login_copy' | t | escape }}"
+    data-eligible-copy="{{ 'lorve_landing.first_order_eligible_copy' | t | escape }}"
+    data-ineligible-copy="{{ 'lorve_landing.first_order_ineligible_copy' | t | escape }}"
+    data-price-label="{{ 'lorve_landing.first_order_price' | t | escape }}"
+    data-ends-label="{{ 'lorve_landing.first_order_ends' | t | escape }}"
+    data-hero-status="{{ 'lorve_landing.first_order_hero_status' | t | escape }}"
+    data-hero-title="{{ 'lorve_landing.first_order_title' | t | escape }}"
+    data-hero-button="{{ 'lorve_landing.first_order_hero_button' | t | escape }}"
+    hidden
+  >
+    <div class="lorve-home-v05__inner">
+      <div class="lorve-home-v05__first-order-head">
+        <div>
+          <p class="lorve-home-v05__eyebrow" data-lorve-campaign-name>{{ 'lorve_landing.member_eyebrow' | t }}</p>
+          <h2 id="lorve-first-order-title">{{ 'lorve_landing.first_order_title' | t }}</h2>
+          <p class="lorve-home-v05__first-order-copy" data-lorve-campaign-copy>{{ 'lorve_landing.first_order_login_copy' | t }}</p>
+          <div class="lorve-home-v05__first-order-meta">
+            <strong data-lorve-campaign-price>$1</strong>
+            <span data-lorve-campaign-countdown></span>
+          </div>
+        </div>
+        <a class="lorve-home-v05__button lorve-home-v05__button--light" href="{{ routes.account_login_url }}" data-lorve-campaign-action>{{ 'lorve_landing.first_order_unlock' | t }}</a>
+      </div>
+      <div class="lorve-home-v05__campaign-grid" data-lorve-campaign-products></div>
+    </div>
+  </section>
+
   <section class="lorve-home-v05__taxonomy" aria-labelledby="lorve-home-search-title">
     <div class="lorve-home-v05__search-panel">
       <h2 id="lorve-home-search-title">{{ 'lorve_landing.search_title' | t }}</h2>
@@ -184,7 +218,7 @@
     </div>
   </section>
 
-  <section class="lorve-home-v05__members" aria-labelledby="lorve-members-title">
+  <section class="lorve-home-v05__members" aria-labelledby="lorve-members-title" data-lorve-members-fallback>
     <div class="lorve-home-v05__inner">
       <div class="lorve-home-v05__section-head lorve-home-v05__section-head--light">
         <div><p class="lorve-home-v05__eyebrow">{{ 'lorve_landing.member_eyebrow' | t }}</p><h2 id="lorve-members-title">{{ 'lorve_landing.members_title' | t }}</h2></div>
@@ -300,6 +334,26 @@
   .lorve-home-v05__type-card h3 sup { margin-left: 6px; font-size: 11px; font-weight: 500; vertical-align: super; }
   .lorve-home-v05__type-label > span { flex: 0 0 auto; font-size: 30px; line-height: .8; }
   .lorve-home-v05__members { padding: 52px 0 60px; background: #0d0d0d; color: #fff; }
+  .lorve-home-v05__first-order { padding: 48px 0 58px; background: #0d0d0d; color: #fff; }
+  .lorve-home-v05__first-order[hidden] { display: none; }
+  .lorve-home-v05__first-order-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 28px; }
+  .lorve-home-v05__first-order-head h2 { max-width: 760px; font-size: clamp(34px, 4.5vw, 64px); letter-spacing: -.025em; }
+  .lorve-home-v05__first-order-copy { max-width: 680px; margin: 14px 0 0; color: #c7c7c7; font-size: 14px; line-height: 1.6; }
+  .lorve-home-v05__first-order-meta { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+  .lorve-home-v05__first-order-meta strong { color: #e2b83f; font-size: 34px; line-height: 1; }
+  .lorve-home-v05__first-order-meta span { color: #c7c7c7; font-size: 12px; letter-spacing: .04em; }
+  .lorve-home-v05__campaign-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .lorve-home-v05__campaign-card { min-width: 0; background: #fff; color: #111 !important; }
+  .lorve-home-v05__campaign-media { position: relative; aspect-ratio: 1; overflow: hidden; background: #f3f2ef; }
+  .lorve-home-v05__campaign-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .lorve-home-v05__campaign-card:hover img { transform: scale(1.03); }
+  .lorve-home-v05__campaign-badge { position: absolute; top: 10px; left: 10px; padding: 7px 9px; background: #e2b83f; color: #111; font-family: Wallpoet, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .07em; }
+  .lorve-home-v05__campaign-info { padding: 13px 14px 15px; }
+  .lorve-home-v05__campaign-info h3 { min-height: 38px; margin: 0 0 5px; font-size: 14px; line-height: 1.35; }
+  .lorve-home-v05__campaign-info small { display: block; min-height: 17px; color: #777; font-size: 10px; }
+  .lorve-home-v05__campaign-prices { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .lorve-home-v05__campaign-prices strong { color: #b8860b; font-size: 20px; }
+  .lorve-home-v05__campaign-prices s { color: #888; font-size: 11px; }
   .lorve-home-v05__section-head--light .lorve-home-v05__eyebrow { color: #b7b7b7; }
   .lorve-home-v05__button--light { background: #fff; color: #111 !important; }
   .lorve-home-v05__member-logo { display: flex; align-items: center; justify-content: center; min-height: 300px; overflow: hidden; border: 1px solid #292929; background: #050505; }
@@ -327,6 +381,7 @@
     .lorve-home-v05__build, .lorve-home-v05__about, .lorve-home-v05__premium { grid-template-columns: 1fr; }
     .lorve-home-v05__product-grid { grid-template-columns: repeat(2, 1fr); }
     .lorve-home-v05__member-logo { min-height: 260px; }
+    .lorve-home-v05__campaign-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
     [id$="__section_Fh7TFQ"] .section, [id$="__section_Fh7TFQ"] .hero-wrap { --section-min-height: 560px !important; min-height: 560px !important; height: 560px !important; max-height: 560px !important; }
@@ -348,6 +403,13 @@
     .lorve-home-v05__editorial { grid-template-columns: 1fr; gap: 14px; padding-block: 32px; }
     .lorve-home-v05__editorial-card, .lorve-home-v05__premium-card { min-height: 410px; }
     .lorve-home-v05__section-head { align-items: flex-start; }
+    .lorve-home-v05__first-order { padding: 34px 0 40px; }
+    .lorve-home-v05__first-order-head { align-items: flex-start; flex-direction: column; gap: 20px; }
+    .lorve-home-v05__first-order-head h2 { font-size: 32px; }
+    .lorve-home-v05__first-order-head .lorve-home-v05__button { width: 100%; }
+    .lorve-home-v05__campaign-grid { gap: 8px; }
+    .lorve-home-v05__campaign-info { padding: 10px; }
+    .lorve-home-v05__campaign-info h3 { font-size: 12px; }
   }
   .lorve-home-v05 h2 { font-size: clamp(20px, 2vw, 28px); }
   .lorve-home-v05__build { grid-template-columns: 58% 42%; height: 190px; min-height: 0; max-height: 190px; margin-block: 24px 8px; overflow: hidden; }
@@ -455,6 +517,86 @@
     };
     previousTypes?.addEventListener('click', () => moveTypeTrack(-1));
     nextTypes?.addEventListener('click', () => moveTypeTrack(1));
+
+    const campaignSection = root.querySelector('[data-lorve-first-order-campaign]');
+    const campaignFallback = root.querySelector('[data-lorve-members-fallback]');
+    const campaignProducts = root.querySelector('[data-lorve-campaign-products]');
+    const campaignAction = root.querySelector('[data-lorve-campaign-action]');
+    const campaignCopy = root.querySelector('[data-lorve-campaign-copy]');
+    const campaignCountdown = root.querySelector('[data-lorve-campaign-countdown]');
+    const campaignPrice = root.querySelector('[data-lorve-campaign-price]');
+    const campaignName = root.querySelector('[data-lorve-campaign-name]');
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+    const renderCampaignCard = (product, fixedPrice) => {
+      const card = document.createElement('a');
+      card.className = 'lorve-home-v05__campaign-card';
+      card.href = `/products/${encodeURIComponent(product.handle)}?variant=${encodeURIComponent(product.variantId)}`;
+      const media = document.createElement('div');
+      media.className = 'lorve-home-v05__campaign-media';
+      if (product.imageUrl) {
+        const image = document.createElement('img');
+        image.src = product.imageUrl;
+        image.alt = product.title;
+        image.loading = 'lazy';
+        media.append(image);
+      }
+      const badge = document.createElement('span');
+      badge.className = 'lorve-home-v05__campaign-badge';
+      badge.textContent = `${campaignSection.dataset.priceLabel} ${money.format(fixedPrice)}`;
+      media.append(badge);
+      const info = document.createElement('div');
+      info.className = 'lorve-home-v05__campaign-info';
+      const title = document.createElement('h3');
+      title.textContent = product.title;
+      const variant = document.createElement('small');
+      variant.textContent = [product.variantTitle, product.sku ? `SKU ${product.sku}` : ''].filter(Boolean).join(' · ');
+      const prices = document.createElement('div');
+      prices.className = 'lorve-home-v05__campaign-prices';
+      const offer = document.createElement('strong');
+      offer.textContent = money.format(fixedPrice);
+      const regular = document.createElement('s');
+      regular.textContent = money.format(product.price);
+      prices.append(offer, regular);
+      info.append(title, variant, prices);
+      card.append(media, info);
+      return card;
+    };
+
+    const loadFirstOrderCampaign = async () => {
+      if (!campaignSection || !campaignProducts) return;
+      try {
+        const response = await fetch('/apps/lorve-offer/campaign', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!data.active || !data.campaign || !data.products?.length) return;
+        campaignSection.hidden = false;
+        if (campaignFallback) campaignFallback.hidden = true;
+        campaignName.textContent = data.campaign.name;
+        campaignPrice.textContent = money.format(data.campaign.fixedPrice);
+        campaignCopy.textContent = data.requiresLogin
+          ? campaignSection.dataset.loginCopy
+          : data.eligible
+            ? campaignSection.dataset.eligibleCopy
+            : campaignSection.dataset.ineligibleCopy;
+        campaignAction.textContent = data.requiresLogin ? campaignSection.dataset.unlockLabel : campaignSection.dataset.shopLabel;
+        campaignAction.href = data.requiresLogin ? campaignSection.dataset.loginUrl : '#lorve-first-order-products';
+        campaignProducts.id = 'lorve-first-order-products';
+        campaignProducts.replaceChildren(...data.products.map((product) => renderCampaignCard(product, data.campaign.fixedPrice)));
+        const endsAt = new Date(data.campaign.endsAt).getTime();
+        const updateCampaignCountdown = () => {
+          const remaining = Math.max(0, endsAt - Date.now());
+          const days = Math.floor(remaining / 86400000);
+          const hours = Math.floor((remaining % 86400000) / 3600000);
+          const minutes = Math.floor((remaining % 3600000) / 60000);
+          campaignCountdown.textContent = `${campaignSection.dataset.endsLabel} ${days}D ${hours}H ${minutes}M`;
+        };
+        updateCampaignCountdown();
+        window.setInterval(updateCampaignCountdown, 60000);
+      } catch (_) {}
+    };
+
+    loadFirstOrderCampaign();
 
     update();
   })();

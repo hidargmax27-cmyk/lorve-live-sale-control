@@ -4,16 +4,48 @@
     "target": "cart.lines.discounts.generate.run",
     "input": {
       "cart": {
-        "buyerIdentity": { "customer": { "numberOfOrders": 2 } },
+        "buyerIdentity": {
+          "customer": {
+            "numberOfOrders": 2
+          }
+        },
         "lines": [
-          { "id": "gid://shopify/CartLine/returning", "quantity": 1, "cost": { "amountPerQuantity": { "amount": "20.00" } }, "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/123" } }
+          {
+            "id": "gid://shopify/CartLine/returning",
+            "quantity": 1,
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "20.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/123"
+            },
+            "bundle": null
+          }
         ]
       },
       "discount": {
-        "discountClasses": ["PRODUCT"],
-        "metafield": { "jsonValue": { "eligibilityType": "FIRST_ORDER", "fixedPriceVariantIds": ["gid://shopify/ProductVariant/123"], "percentageVariantIds": [], "fixedPrice": 1, "maxQuantity": 1, "message": "FIRST ORDER $1" } }
+        "discountClasses": [
+          "PRODUCT"
+        ],
+        "metafield": {
+          "jsonValue": {
+            "eligibilityType": "FIRST_ORDER",
+            "fixedPriceVariantIds": [
+              "gid://shopify/ProductVariant/123"
+            ],
+            "percentageVariantIds": [],
+            "fixedPrice": 1,
+            "maxQuantity": 1,
+            "message": "FIRST ORDER $1"
+          }
+        }
       }
     },
-    "output": { "operations": [] }
+    "output": {
+      "operations": []
+    }
   }
 }

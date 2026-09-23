@@ -6,13 +6,54 @@
       "cart": {
         "buyerIdentity": null,
         "lines": [
-          { "id": "gid://shopify/CartLine/fixed", "quantity": 2, "cost": { "amountPerQuantity": { "amount": "50.00" } }, "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/123" } },
-          { "id": "gid://shopify/CartLine/percentage", "quantity": 2, "cost": { "amountPerQuantity": { "amount": "40.00" } }, "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/999" } }
+          {
+            "id": "gid://shopify/CartLine/fixed",
+            "quantity": 2,
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "50.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/123"
+            },
+            "bundle": null
+          },
+          {
+            "id": "gid://shopify/CartLine/percentage",
+            "quantity": 2,
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "40.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/999"
+            },
+            "bundle": null
+          }
         ]
       },
       "discount": {
-        "discountClasses": ["PRODUCT"],
-        "metafield": { "jsonValue": { "fixedPriceVariantIds": ["gid://shopify/ProductVariant/123"], "percentageVariantIds": ["gid://shopify/ProductVariant/999"], "discountPercent": 20, "fixedPrice": 1, "message": "LORVE LIVE $1", "percentageMessage": "Tyra LIVE SALE" } }
+        "discountClasses": [
+          "PRODUCT"
+        ],
+        "metafield": {
+          "jsonValue": {
+            "fixedPriceVariantIds": [
+              "gid://shopify/ProductVariant/123"
+            ],
+            "percentageVariantIds": [
+              "gid://shopify/ProductVariant/999"
+            ],
+            "discountPercent": 20,
+            "fixedPrice": 1,
+            "message": "LORVE LIVE $1",
+            "percentageMessage": "Tyra LIVE SALE"
+          }
+        }
       }
     },
     "output": {
@@ -21,14 +62,36 @@
           "productDiscountsAdd": {
             "candidates": [
               {
-                "targets": [{ "cartLine": { "id": "gid://shopify/CartLine/fixed", "quantity": 1 } }],
+                "targets": [
+                  {
+                    "cartLine": {
+                      "id": "gid://shopify/CartLine/fixed",
+                      "quantity": 1
+                    }
+                  }
+                ],
                 "message": "LORVE LIVE $1",
-                "value": { "fixedAmount": { "amount": "49.0", "appliesToEachItem": true } }
+                "value": {
+                  "fixedAmount": {
+                    "amount": "49.0",
+                    "appliesToEachItem": true
+                  }
+                }
               },
               {
-                "targets": [{ "cartLine": { "id": "gid://shopify/CartLine/percentage" } }],
+                "targets": [
+                  {
+                    "cartLine": {
+                      "id": "gid://shopify/CartLine/percentage"
+                    }
+                  }
+                ],
                 "message": "Tyra LIVE SALE",
-                "value": { "percentage": { "value": "20.0" } }
+                "value": {
+                  "percentage": {
+                    "value": "20.0"
+                  }
+                }
               }
             ],
             "selectionStrategy": "ALL"

@@ -4,6 +4,19 @@ import prisma from "../db.server";
 
 type AdminClient = { graphql: (query: string, options?: { variables?: Record<string, unknown> }) => Promise<Response> };
 
+export class OfferServiceError extends Error {
+  constructor(public code: string, public status = 503, public retryAfter = 2) {
+    super(code);
+    this.name = "OfferServiceError";
+  }
+}
+
+function logOffer(event: string, details: Record<string, unknown>) {
+  console.info(JSON.stringify({ scope: "visitor_offer", event, ...details }));
+}
+
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 async function sha256(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -60,6 +73,60 @@ async function createTierDiscount(admin: AdminClient, input: {
   return result.codeAppDiscount.discountId as string;
 }
 
+async function deactivateCodeDiscount(admin: AdminClient, discountId: string) {
+  if (!discountId) return;
+  const response = await admin.graphql(`#graphql
+    mutation DeactivateVisitorOffer($id: ID!) {
+      discountCodeDeactivate(id: $id) { userErrors { message } }
+    }
+  `, { variables: { id: discountId } });
+  const payload = await response.json() as any;
+  const errors = payload.data?.discountCodeDeactivate?.userErrors ?? payload.errors ?? [];
+  const unexpected = errors.filter((item: any) => !/inactive|expired|not found/i.test(item.message));
+  if (unexpected.length) throw new Error(unexpected.map((item: any) => item.message).join("; "));
+}
+
+async function findReadyOffer(shop: string, liveSessionId: string, visitorKeyHash: string) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const offer = await prisma.visitorOffer.findUnique({
+      where: { shop_liveSessionId_visitorKeyHash: { shop, liveSessionId, visitorKeyHash } },
+    });
+    if (offer?.status === "ACTIVE" && offer.tierOneDiscountId && offer.tierTwoDiscountId) return offer;
+    if (offer?.status === "FAILED") return null;
+    if (attempt < 3) await wait(125 * (attempt + 1));
+  }
+  return null;
+}
+
+async function recordStartEvent(input: { shop: string; sessionId: string; visitorKeyHash: string }) {
+  const since = new Date(Date.now() - 60_000);
+  const recent = await prisma.storefrontEvent.count({
+    where: { shop: input.shop, visitorKeyHash: input.visitorKeyHash, eventType: "OFFER_START", createdAt: { gte: since } },
+  });
+  if (recent >= 8) throw new OfferServiceError("OFFER_RATE_LIMITED", 429, 10);
+  await prisma.storefrontEvent.create({ data: {
+    shop: input.shop,
+    liveSessionId: input.sessionId,
+    visitorKeyHash: input.visitorKeyHash,
+    eventType: "OFFER_START",
+  } });
+}
+
+export async function cleanupExpiredVisitorOffers(admin: AdminClient, shop: string, limit = 50) {
+  const expired = await prisma.visitorOffer.findMany({
+    where: { shop, status: { in: ["ACTIVE", "PENDING"] }, tierTwoEndsAt: { lte: new Date() } },
+    take: limit,
+  });
+  for (const offer of expired) {
+    const ids = [...new Set([offer.tierOneDiscountId, offer.tierTwoDiscountId].filter(Boolean))];
+    for (const id of ids) await deactivateCodeDiscount(admin, id).catch((error) => {
+      logOffer("cleanup_failed", { offerId: offer.id, error: error instanceof Error ? error.message : "UNKNOWN" });
+    });
+    await prisma.visitorOffer.update({ where: { id: offer.id }, data: { status: "EXPIRED" } });
+  }
+  return expired.length;
+}
+
 export async function getOrCreateVisitorOffer(admin: AdminClient, input: {
   shop: string;
   session: any;
@@ -69,12 +136,22 @@ export async function getOrCreateVisitorOffer(admin: AdminClient, input: {
 }) {
   const visitorKeyHash = await sha256(`${input.shop}|${input.deviceId}|${input.userAgent.slice(0, 160)}`);
   const ipHash = input.ip ? await sha256(`${input.shop}|${input.ip}`) : null;
+  await recordStartEvent({ shop: input.shop, sessionId: input.session.id, visitorKeyHash });
   const existing = await prisma.visitorOffer.findUnique({
     where: { shop_liveSessionId_visitorKeyHash: { shop: input.shop, liveSessionId: input.session.id, visitorKeyHash } },
   });
   if (existing) {
-    if (!existing.tierOneDiscountId || !existing.tierTwoDiscountId) throw new Error("OFFER_PENDING");
-    return existing;
+    if (existing.status === "ACTIVE" && existing.tierOneDiscountId && existing.tierTwoDiscountId) return existing;
+    if (existing.status === "PENDING" && Date.now() - existing.updatedAt.getTime() < 30_000) {
+      const ready = await findReadyOffer(input.shop, input.session.id, visitorKeyHash);
+      if (ready) return ready;
+      throw new OfferServiceError("OFFER_PENDING", 409, 1);
+    }
+    await prisma.visitorOffer.updateMany({
+      where: { id: existing.id, status: existing.status },
+      data: { status: "FAILED", failureCode: "STALE_OR_RETRYABLE" },
+    });
+    await prisma.visitorOffer.deleteMany({ where: { id: existing.id, status: "FAILED" } });
   }
   // IP is audit data, not customer identity: shared Wi-Fi and Shopify's proxy
   // must never cause different visitors to share a discount code or timer.
@@ -95,9 +172,17 @@ export async function getOrCreateVisitorOffer(admin: AdminClient, input: {
     shop: input.shop, liveSessionId: input.session.id, visitorKeyHash, ipHash,
     tierOneCode, tierOneDiscountId: "", tierOneEndsAt,
     tierTwoCode, tierTwoDiscountId: "", tierTwoEndsAt,
-  } }).catch(() => { throw new Error("OFFER_PENDING"); });
+    status: "PENDING",
+  } }).catch(async () => {
+    const ready = await findReadyOffer(input.shop, input.session.id, visitorKeyHash);
+    if (ready) return ready;
+    throw new OfferServiceError("OFFER_PENDING", 409, 1);
+  });
+  if (reserved.status === "ACTIVE") return reserved;
+  let tierOneDiscountId = "";
+  let tierTwoDiscountId = "";
   try {
-  const tierOneDiscountId = await createTierDiscount(admin, {
+  tierOneDiscountId = await createTierDiscount(admin, {
     title: `LORVE ${input.session.id} ${offerId} T1`, code: tierOneCode, startsAt: now, endsAt: tierOneEndsAt,
     fixedPriceVariantIds: eligibleVariantIds,
     percentageVariantIds,
@@ -106,7 +191,7 @@ export async function getOrCreateVisitorOffer(admin: AdminClient, input: {
     maxFixedQuantity: input.session.offerCampaign?.maxFixedQuantity ?? 1,
     hostName: input.session.host.name,
   });
-  const tierTwoDiscountId = tierTwoEndsAt > tierOneEndsAt ? await createTierDiscount(admin, {
+  tierTwoDiscountId = tierTwoEndsAt > tierOneEndsAt ? await createTierDiscount(admin, {
     title: `LORVE ${input.session.id} ${offerId} T2`, code: tierTwoCode, startsAt: tierOneEndsAt, endsAt: tierTwoEndsAt,
     fixedPriceVariantIds: eligibleVariantIds,
     percentageVariantIds,
@@ -116,12 +201,26 @@ export async function getOrCreateVisitorOffer(admin: AdminClient, input: {
     hostName: input.session.host.name,
   }) : tierOneDiscountId;
   return await prisma.visitorOffer.update({ where: { id: reserved.id }, data: {
-    tierOneDiscountId, tierTwoDiscountId,
+    tierOneDiscountId, tierTwoDiscountId, status: "ACTIVE", activatedAt: new Date(), failureCode: null,
   } });
   } catch (error) {
-    // An incomplete offer never exposes codes; any orphan code expires at the
-    // pre-set deadline. Release the reservation so the visitor can retry.
-    await prisma.visitorOffer.delete({ where: { id: reserved.id } });
-    throw error;
+    for (const id of [...new Set([tierOneDiscountId, tierTwoDiscountId].filter(Boolean))]) {
+      await deactivateCodeDiscount(admin, id).catch(() => undefined);
+    }
+    await prisma.visitorOffer.update({ where: { id: reserved.id }, data: {
+      status: "FAILED",
+      failureCode: error instanceof OfferServiceError ? error.code : "DISCOUNT_CREATE_FAILED",
+      retryCount: { increment: 1 },
+      tierOneDiscountId,
+      tierTwoDiscountId,
+    } });
+    logOffer("creation_failed", {
+      shop: input.shop,
+      sessionId: input.session.id,
+      offerId: reserved.id,
+      visitor: visitorKeyHash.slice(0, 12),
+      error: error instanceof Error ? error.name : "UNKNOWN",
+    });
+    throw new OfferServiceError("OFFER_CREATE_FAILED", 503, 2);
   }
 }

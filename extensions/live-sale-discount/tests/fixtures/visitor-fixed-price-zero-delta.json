@@ -6,14 +6,41 @@
       "cart": {
         "buyerIdentity": null,
         "lines": [
-          { "id": "gid://shopify/CartLine/already-one-dollar", "quantity": 1, "cost": { "amountPerQuantity": { "amount": "1.00" } }, "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/123" } }
+          {
+            "id": "gid://shopify/CartLine/already-one-dollar",
+            "quantity": 1,
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "1.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/123"
+            },
+            "bundle": null
+          }
         ]
       },
       "discount": {
-        "discountClasses": ["PRODUCT"],
-        "metafield": { "jsonValue": { "fixedPriceVariantIds": ["gid://shopify/ProductVariant/123"], "percentageVariantIds": [], "discountPercent": 20, "fixedPrice": 1, "message": "LORVE LIVE $1" } }
+        "discountClasses": [
+          "PRODUCT"
+        ],
+        "metafield": {
+          "jsonValue": {
+            "fixedPriceVariantIds": [
+              "gid://shopify/ProductVariant/123"
+            ],
+            "percentageVariantIds": [],
+            "discountPercent": 20,
+            "fixedPrice": 1,
+            "message": "LORVE LIVE $1"
+          }
+        }
       }
     },
-    "output": { "operations": [] }
+    "output": {
+      "operations": []
+    }
   }
 }

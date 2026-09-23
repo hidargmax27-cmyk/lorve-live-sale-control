@@ -59,6 +59,53 @@ name = "Variant and pricing configuration"
 type = "json"
 required = true
 
+[metaobjects.app.offer_campaign]
+name = "LORVE Storefront Offer Campaign"
+description = "The active FIRST_ORDER campaign rendered by the online store theme"
+
+  [metaobjects.app.offer_campaign.access]
+  admin = "merchant_read_write"
+  storefront = "public_read"
+
+[metaobjects.app.offer_campaign.fields.name]
+name = "Campaign name"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.offer_campaign.fields.status]
+name = "Status"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.offer_campaign.fields.campaign_type]
+name = "Campaign type"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.offer_campaign.fields.fixed_price]
+name = "Fixed price"
+type = "number_decimal"
+required = true
+
+[metaobjects.app.offer_campaign.fields.max_quantity]
+name = "Maximum fixed-price quantity"
+type = "number_integer"
+required = true
+
+[metaobjects.app.offer_campaign.fields.starts_at]
+name = "Starts at"
+type = "date_time"
+required = true
+
+[metaobjects.app.offer_campaign.fields.ends_at]
+name = "Ends at"
+type = "date_time"
+required = true
+
+[metaobjects.app.offer_campaign.fields.products]
+name = "Eligible products"
+type = "list.product_reference"
+
 [webhooks]
 api_version = "2026-07"
 
@@ -69,6 +116,10 @@ api_version = "2026-07"
   [[webhooks.subscriptions]]
   uri = "/webhooks/app/scopes_update"
   topics = [ "app/scopes_update" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/orders/create"
+  topics = [ "orders/create" ]
 
 [auth]
 redirect_urls = [

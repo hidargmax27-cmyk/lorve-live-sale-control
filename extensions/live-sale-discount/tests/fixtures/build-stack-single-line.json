@@ -1,0 +1,42 @@
+{
+  "payload": {
+    "export": "cart_lines_discounts_generate_run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "buyerIdentity": null,
+        "lines": [
+          {
+            "id": "gid://shopify/CartLine/only",
+            "quantity": 1,
+            "bundle": {
+              "value": "stack-1"
+            },
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "89.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/1"
+            }
+          }
+        ]
+      },
+      "discount": {
+        "discountClasses": [
+          "PRODUCT"
+        ],
+        "metafield": {
+          "jsonValue": {
+            "bundleDiscountPercent": 15
+          }
+        }
+      }
+    },
+    "output": {
+      "operations": []
+    }
+  }
+}

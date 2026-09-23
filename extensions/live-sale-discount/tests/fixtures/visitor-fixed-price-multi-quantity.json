@@ -6,12 +6,38 @@
       "cart": {
         "buyerIdentity": null,
         "lines": [
-          { "id": "gid://shopify/CartLine/quantity-three", "quantity": 3, "cost": { "amountPerQuantity": { "amount": "50.00" } }, "merchandise": { "__typename": "ProductVariant", "id": "gid://shopify/ProductVariant/123" } }
+          {
+            "id": "gid://shopify/CartLine/quantity-three",
+            "quantity": 3,
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "50.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/123"
+            },
+            "bundle": null
+          }
         ]
       },
       "discount": {
-        "discountClasses": ["PRODUCT"],
-        "metafield": { "jsonValue": { "fixedPriceVariantIds": ["gid://shopify/ProductVariant/123"], "percentageVariantIds": [], "discountPercent": 20, "fixedPrice": 1, "maxQuantity": 2, "message": "LORVE LIVE $1" } }
+        "discountClasses": [
+          "PRODUCT"
+        ],
+        "metafield": {
+          "jsonValue": {
+            "fixedPriceVariantIds": [
+              "gid://shopify/ProductVariant/123"
+            ],
+            "percentageVariantIds": [],
+            "discountPercent": 20,
+            "fixedPrice": 1,
+            "maxQuantity": 2,
+            "message": "LORVE LIVE $1"
+          }
+        }
       }
     },
     "output": {
@@ -20,9 +46,21 @@
           "productDiscountsAdd": {
             "candidates": [
               {
-                "targets": [{ "cartLine": { "id": "gid://shopify/CartLine/quantity-three", "quantity": 2 } }],
+                "targets": [
+                  {
+                    "cartLine": {
+                      "id": "gid://shopify/CartLine/quantity-three",
+                      "quantity": 2
+                    }
+                  }
+                ],
                 "message": "LORVE LIVE $1",
-                "value": { "fixedAmount": { "amount": "49.0", "appliesToEachItem": true } }
+                "value": {
+                  "fixedAmount": {
+                    "amount": "49.0",
+                    "appliesToEachItem": true
+                  }
+                }
               }
             ],
             "selectionStrategy": "FIRST"

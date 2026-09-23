@@ -8,6 +8,7 @@ query Input {
     lines {
       id
       quantity
+      bundle: attribute(key: "_lorve_bundle") { value }
       cost {
         amountPerQuantity { amount }
       }

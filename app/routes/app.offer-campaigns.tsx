@@ -6,6 +6,7 @@ import prisma from "../db.server";
 import { loadEligibleCatalog } from "../services/catalog.server";
 import { saveOfferCampaign, syncOfferProductPool } from "../services/offer-campaign.server";
 import { syncOfferCampaignDiscount } from "../services/campaign-discount.server";
+import { syncFirstOrderCampaignStorefront } from "../services/offer-campaign-storefront.server";
 
 const CAMPAIGN_TYPES = ["LIVE_VISITOR", "FIRST_ORDER", "MEMBER_DAY"] as const;
 const STORE_TIMEZONE_OFFSET_MINUTES = 8 * 60;
@@ -55,6 +56,7 @@ const storeDate = (form: FormData, key: string) => {
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin, session } = await authenticate.admin(request);
   const url = new URL(request.url);
+  await syncFirstOrderCampaignStorefront(admin, session.shop);
   const [catalog, policies, campaigns] = await Promise.all([
     loadEligibleCatalog(admin),
     prisma.offerProductPolicy.findMany({ where: { shop: session.shop, oneDollarEligible: true } }),
@@ -84,6 +86,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       if (!campaign.enabled && campaign.products.length === 0) throw new Error("没有 SKU 的活动不能启用。");
       await prisma.offerCampaign.update({ where: { id }, data: { enabled: !campaign.enabled } });
       await syncOfferCampaignDiscount(admin, session.shop, id);
+      await syncFirstOrderCampaignStorefront(admin, session.shop);
       return { ok: true, message: campaign.enabled ? "活动已停用。" : "活动已启用。" };
     }
     const type = String(form.get("type")) as CampaignType;
@@ -102,6 +105,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       variantIds: form.getAll("campaignVariantId").map(String),
     });
     await syncOfferCampaignDiscount(admin, session.shop, savedCampaign.id);
+    await syncFirstOrderCampaignStorefront(admin, session.shop);
     return { ok: true, message: "活动已保存；SKU 全部通过全局 $1 商品池校验。" };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : "保存失败" };

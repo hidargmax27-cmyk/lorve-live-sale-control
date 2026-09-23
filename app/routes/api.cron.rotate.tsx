@@ -6,6 +6,8 @@ import { loadEligibleCatalog } from "../services/catalog.server";
 import { publishLiveSession, rotateLiveSession } from "../services/live-sale.server";
 import { createLiveSaleDiscount, updateLiveSaleDiscount } from "../services/discount.server";
 import { syncOfferCampaignDiscount } from "../services/campaign-discount.server";
+import { syncFirstOrderCampaignStorefront } from "../services/offer-campaign-storefront.server";
+import { cleanupExpiredVisitorOffers } from "../services/visitor-offer.server";
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const expected = env.CRON_SECRET;
@@ -20,6 +22,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     include: { host: true, products: { where: { active: true }, orderBy: { position: "asc" } } },
   });
   const events: Array<Record<string, unknown>> = [];
+  const expiredOffers = await cleanupExpiredVisitorOffers(admin, shop);
+  if (expiredOffers) events.push({ action: "visitor_offers_expired", count: expiredOffers });
   const campaigns = await prisma.offerCampaign.findMany({
     where: { shop, type: "FIRST_ORDER", enabled: true, endsAt: { gt: now } },
     select: { id: true },
@@ -28,6 +32,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const discount = await syncOfferCampaignDiscount(admin, shop, campaign.id);
     events.push({ campaignId: campaign.id, action: "campaign_discount_synced", discountConfigured: discount.configured });
   }
+  const storefrontCampaign = await syncFirstOrderCampaignStorefront(admin, shop);
+  events.push({ action: "storefront_campaign_synced", ...storefrontCampaign });
   // Product catalog pagination is only needed for an active LIVE rotation. Keep
   // campaign synchronization independent so a catalog problem cannot suppress
   // FIRST_ORDER discount creation.

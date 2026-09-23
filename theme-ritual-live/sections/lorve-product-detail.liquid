@@ -2,6 +2,7 @@
 {{ 'lorve-product-detail-fixes.css' | asset_url | stylesheet_tag }}
 {{ 'lorve-product-mobile-fixes.css' | asset_url | stylesheet_tag }}
 {{ 'lorve-product-enhancements.css' | asset_url | stylesheet_tag }}
+{{ 'lorve-review-form.css' | asset_url | stylesheet_tag }}
 {{ 'lorve-campaign-banner.css' | asset_url | stylesheet_tag }}
 
 {% stylesheet %}
@@ -196,13 +197,48 @@
   {% endif %}
 
   <section class="lorve-pdp__reviews" aria-labelledby="lorve-reviews-title">
-    <div class="lorve-pdp__reviews-heading"><div><p>{{ 'lorve_pdp.reviews_eyebrow' | t }}</p><h2 id="lorve-reviews-title">{{ 'lorve_pdp.reviews_title' | t }}</h2></div>{% if review_count > 0 %}<strong>{{ review_rating | round: 1 }} <span>/ 5</span></strong>{% endif %}</div>
+    <div class="lorve-pdp__reviews-heading">
+      <div><p>{{ 'lorve_pdp.reviews_eyebrow' | t }}</p><h2 id="lorve-reviews-title">{{ 'lorve_pdp.reviews_title' | t }}</h2></div>
+      <div class="lorve-pdp__review-actions">
+        {% if review_count > 0 %}<strong>{{ review_rating | round: 1 }} <span>/ 5</span></strong>{% endif %}
+        <button type="button" data-lorve-review-open>{{ 'lorve_pdp.write_review' | t }}</button>
+      </div>
+    </div>
     {% if review_count > 0 %}
       <div class="lorve-pdp__reviews-summary"><div class="lorve-pdp__stars" aria-label="{{ 'lorve_pdp.rating_label' | t: rating: review_rating, count: review_count }}">★★★★★</div><p>{{ 'lorve_pdp.review_count' | t: count: review_count }}</p></div>
     {% else %}
       <div class="lorve-pdp__reviews-empty"><div class="lorve-pdp__stars" aria-hidden="true">☆☆☆☆☆</div><h3>{{ 'lorve_pdp.no_reviews' | t }}</h3><p>{{ 'lorve_pdp.no_reviews_copy' | t }}</p></div>
     {% endif %}
     <div id="shopify-product-reviews" data-id="{{ product.id }}">{{ product.metafields.spr.reviews }}</div>
+    <dialog class="lorve-pdp__review-dialog" data-lorve-review-dialog aria-labelledby="lorve-review-form-title">
+      <button class="lorve-pdp__review-close" type="button" data-lorve-review-close aria-label="{{ 'lorve_pdp.close_review' | t }}">×</button>
+      <p>{{ 'lorve_pdp.reviews_eyebrow' | t }}</p>
+      <h2 id="lorve-review-form-title">{{ 'lorve_pdp.review_form_title' | t }}</h2>
+      {% form 'contact', id: 'LorveReviewForm' %}
+        <div data-lorve-review-form data-posted-successfully="{% if form.posted_successfully? %}true{% else %}false{% endif %}">
+          {% if form.posted_successfully? %}<div class="lorve-pdp__review-success" role="status">{{ 'lorve_pdp.review_success' | t }}</div>{% endif %}
+          {{ form.errors | default_errors }}
+          <input type="hidden" name="contact[product]" value="{{ product.title | escape }} — {{ canonical_url }}">
+          <label for="LorveReviewName-{{ section.id }}">{{ 'lorve_pdp.review_name' | t }}</label>
+          <input id="LorveReviewName-{{ section.id }}" type="text" name="contact[name]" autocomplete="name" required>
+          <label for="LorveReviewEmail-{{ section.id }}">{{ 'lorve_pdp.review_email' | t }}</label>
+          <input id="LorveReviewEmail-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required>
+          <label for="LorveReviewRating-{{ section.id }}">{{ 'lorve_pdp.review_rating' | t }}</label>
+          <select id="LorveReviewRating-{{ section.id }}" name="contact[rating]" required>
+            <option value="">{{ 'lorve_pdp.review_rating_placeholder' | t }}</option>
+            <option value="5">{{ 'lorve_pdp.review_rating_5' | t }}</option>
+            <option value="4">{{ 'lorve_pdp.review_rating_4' | t }}</option>
+            <option value="3">{{ 'lorve_pdp.review_rating_3' | t }}</option>
+            <option value="2">{{ 'lorve_pdp.review_rating_2' | t }}</option>
+            <option value="1">{{ 'lorve_pdp.review_rating_1' | t }}</option>
+          </select>
+          <label for="LorveReviewBody-{{ section.id }}">{{ 'lorve_pdp.review_body' | t }}</label>
+          <textarea id="LorveReviewBody-{{ section.id }}" name="contact[body]" rows="6" placeholder="{{ 'lorve_pdp.review_placeholder' | t }}" required></textarea>
+          <small>{{ 'lorve_pdp.review_privacy' | t }}</small>
+          <button type="submit">{{ 'lorve_pdp.submit_review' | t }}</button>
+        </div>
+      {% endform %}
+    </dialog>
   </section>
 
   {% if is_diamond %}
@@ -218,6 +254,13 @@
   (() => {
     const root = document.querySelector('[data-lorve-product-detail]');
     if (!root) return;
+    const reviewDialog = root.querySelector('[data-lorve-review-dialog]');
+    root.querySelector('[data-lorve-review-open]')?.addEventListener('click', () => reviewDialog?.showModal());
+    root.querySelector('[data-lorve-review-close]')?.addEventListener('click', () => reviewDialog?.close());
+    reviewDialog?.addEventListener('click', (event) => {
+      if (event.target === reviewDialog) reviewDialog.close();
+    });
+    if (root.querySelector('[data-lorve-review-form]')?.dataset.postedSuccessfully === 'true') reviewDialog?.showModal();
     const stageImage = root.querySelector('[data-lorve-stage] img');
     root.querySelectorAll('[data-lorve-thumb]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -328,16 +371,20 @@
       add.disabled = true;
       add.textContent = {{ 'lorve_pdp.adding_bundle' | t | json }};
       try {
+        const stackId = `stack-${Date.now()}-${crypto.randomUUID()}`;
         const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/add.js`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ items: [
-            { id: Number(activeVariant.id), quantity: 1, properties: { 'LORVÈ Bundle': 'Build Your Stack' } },
-            { id: Number(secondSelect.value), quantity: 1, properties: { 'LORVÈ Bundle': 'Build Your Stack' } }
+            { id: Number(activeVariant.id), quantity: 1, properties: { 'LORVÈ Bundle': 'Build Your Stack', '_lorve_bundle': stackId } },
+            { id: Number(secondSelect.value), quantity: 1, properties: { 'LORVÈ Bundle': 'Build Your Stack', '_lorve_bundle': stackId } }
           ] })
         });
         if (!response.ok) throw new Error((await response.json()).description || 'Unable to add bundle');
-        window.location.assign(`${window.Shopify?.routes?.root || '/'}cart`);
+        const discountResponse = await fetch('/apps/lorve-offer/bundle', { method: 'POST' });
+        const discount = await discountResponse.json();
+        if (!discountResponse.ok || !discount.ok) throw new Error('The 15% stack discount is temporarily unavailable.');
+        window.location.assign(`/discount/${encodeURIComponent(discount.code)}?redirect=/cart`);
       } catch (error) {
         add.disabled = false;
         add.textContent = {{ 'lorve_pdp.add_to_bag' | t | json }};

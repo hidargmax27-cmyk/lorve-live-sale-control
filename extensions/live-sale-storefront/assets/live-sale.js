@@ -17,12 +17,18 @@ class LorveLiveSale extends HTMLElement {
       localStorage.setItem('lorve-offer-device', deviceId);
     }
     try {
-      const response = await fetch('/apps/lorve-offer/start', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }),
-      });
-      if (!response.ok) return;
-      this.offer = await response.json();
+      let response;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        response = await fetch('/apps/lorve-offer/start', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId }),
+        });
+        const payload = await response.json();
+        if (response.ok) { this.offer = payload; break; }
+        if (!['OFFER_PENDING', 'OFFER_CREATE_FAILED'].includes(payload.errorCode) || attempt === 2) return;
+        await new Promise((resolve) => window.setTimeout(resolve, Number(response.headers.get('Retry-After') || 1) * 1000));
+      }
       if (!this.offer.ok) return;
+      this.offerClockOffset = new Date(this.offer.serverNow).getTime() - Date.now();
       const eligible = new Set(this.offer.eligibleVariantIds.map((id) => String(id).split('/').pop()));
       this.querySelectorAll('[data-variant-input]').forEach((input) => {
         const card = input.closest('.lorve-live__card');
@@ -38,7 +44,7 @@ class LorveLiveSale extends HTMLElement {
   }
   currentOfferTier() {
     if (!this.offer) return null;
-    const now = Date.now();
+    const now = Date.now() + (this.offerClockOffset || 0);
     if (now < new Date(this.offer.tierOne.endsAt).getTime()) return { ...this.offer.tierOne, number: 1 };
     if (now < new Date(this.offer.tierTwo.endsAt).getTime()) return { ...this.offer.tierTwo, number: 2 };
     return null;
@@ -55,7 +61,7 @@ class LorveLiveSale extends HTMLElement {
       });
       return;
     }
-    const left = Math.max(0, new Date(tier.endsAt).getTime() - Date.now());
+    const left = Math.max(0, new Date(tier.endsAt).getTime() - (Date.now() + (this.offerClockOffset || 0)));
     const minutes = Math.floor(left / 60000);
     const seconds = Math.floor(left % 60000 / 1000);
     panel.querySelector('[data-offer-label]').textContent = tier.number === 1 ? `YOUR $${Number(tier.price).toFixed(2)} LIVE OFFER` : `PRICE STEP 2 · $${Number(tier.price).toFixed(2)}`;

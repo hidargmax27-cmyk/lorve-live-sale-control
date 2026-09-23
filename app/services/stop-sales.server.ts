@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import prisma from "../db.server";
 import { publishLiveSession } from "./live-sale.server";
+import { syncFirstOrderCampaignStorefront } from "./offer-campaign-storefront.server";
 
 type AdminClient = { graphql: (query: string, options?: { variables?: Record<string, unknown> }) => Promise<Response> };
 
@@ -84,6 +85,7 @@ export async function stopAllLiveSales(admin: AdminClient, shop: string) {
     host: { name: "" },
     products: [],
   });
+  await syncFirstOrderCampaignStorefront(admin, shop);
 
   return { sessions: sessions.length, campaigns: campaigns.length, automaticDiscounts: automaticIds.size, codeDiscounts: codeIds.size };
 }

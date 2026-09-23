@@ -1,0 +1,83 @@
+{
+  "payload": {
+    "export": "cart_lines_discounts_generate_run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "buyerIdentity": null,
+        "lines": [
+          {
+            "id": "gid://shopify/CartLine/first",
+            "quantity": 1,
+            "bundle": {
+              "value": "stack-1"
+            },
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "89.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/1"
+            }
+          },
+          {
+            "id": "gid://shopify/CartLine/second",
+            "quantity": 1,
+            "bundle": {
+              "value": "stack-1"
+            },
+            "cost": {
+              "amountPerQuantity": {
+                "amount": "59.00"
+              }
+            },
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "id": "gid://shopify/ProductVariant/2"
+            }
+          }
+        ]
+      },
+      "discount": {
+        "discountClasses": [
+          "PRODUCT"
+        ],
+        "metafield": {
+          "jsonValue": {
+            "bundleDiscountPercent": 15,
+            "bundleMessage": "BUILD YOUR STACK · 15% OFF"
+          }
+        }
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "productDiscountsAdd": {
+            "candidates": [
+              {
+                "targets": [
+                  {
+                    "cartLine": {
+                      "id": "gid://shopify/CartLine/second",
+                      "quantity": 1
+                    }
+                  }
+                ],
+                "message": "BUILD YOUR STACK · 15% OFF",
+                "value": {
+                  "percentage": {
+                    "value": "15.0"
+                  }
+                }
+              }
+            ],
+            "selectionStrategy": "FIRST"
+          }
+        }
+      ]
+    }
+  }
+}

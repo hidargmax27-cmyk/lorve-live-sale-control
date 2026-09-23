@@ -1,15 +1,16 @@
 import type { ActionFunctionArgs } from "react-router";
 import prisma from "../db.server";
 import { authenticate } from "../shopify.server";
-import { getOrCreateVisitorOffer } from "../services/visitor-offer.server";
+import { getOrCreateVisitorOffer, OfferServiceError } from "../services/visitor-offer.server";
 import { getCurrentLiveVisitorCampaign } from "../services/offer-campaign.server";
 
 export const action = async ({ request }: ActionFunctionArgs) => {
+  const serverNow = new Date().toISOString();
   const context = await authenticate.public.appProxy(request);
-  if (!context.admin || !context.session) return Response.json({ ok: false, error: "Store session unavailable" }, { status: 503 });
+  if (!context.admin || !context.session) return Response.json({ ok: false, errorCode: "STORE_SESSION_UNAVAILABLE", error: "Store session unavailable", serverNow }, { status: 503 });
   const body = await request.json().catch(() => ({})) as { deviceId?: string };
   if (!body.deviceId || body.deviceId.length < 16 || body.deviceId.length > 120) {
-    return Response.json({ ok: false, error: "Invalid device identifier" }, { status: 400 });
+    return Response.json({ ok: false, errorCode: "INVALID_DEVICE_ID", error: "Invalid device identifier", serverNow }, { status: 400 });
   }
   const now = new Date();
   const session = await prisma.liveSession.findFirst({
@@ -17,7 +18,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     include: { products: { where: { active: true }, orderBy: { position: "asc" } }, offerCampaign: true },
     orderBy: { createdAt: "desc" },
   });
-  if (!session) return Response.json({ ok: false, error: "No active LIVE SALE" }, { status: 404 });
+  if (!session) return Response.json({ ok: false, errorCode: "NO_ACTIVE_LIVE_SALE", error: "No active LIVE SALE", serverNow }, { status: 404 });
   const campaign = await getCurrentLiveVisitorCampaign(context.session.shop, session.offerCampaignId, now);
   const campaignVariantIds = new Set(campaign?.products.map((item) => item.policy.shopifyVariantId) ?? []);
   const offerSession = {
@@ -31,7 +32,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     })),
   };
   if (!campaign || !offerSession.products.some((product) => product.offerEligible)) {
-    return Response.json({ ok: false, error: "No visitor offers in this session" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ok: false, errorCode: "NO_ELIGIBLE_OFFERS", error: "No visitor offers in this session", serverNow }, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   try {
   const offer = await getOrCreateVisitorOffer(context.admin, {
@@ -43,7 +44,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   });
   return Response.json({
     ok: true,
-    serverNow: new Date().toISOString(),
+    serverNow,
     sessionId: session.id,
     campaign: { id: campaign.id, name: campaign.name },
     eligibleVariantIds: offerSession.products.filter((product) => product.offerEligible).map((product) => product.shopifyVariantId),
@@ -51,9 +52,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     tierTwo: { price: offerSession.tierTwoPrice, code: offer.tierTwoCode, endsAt: offer.tierTwoEndsAt.toISOString() },
   }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Visitor offer creation failed", error instanceof Error ? error.message : "unknown");
-    return Response.json({ ok: false, error: "Your offer is being prepared. Please retry." }, {
-      status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "2" },
+    const serviceError = error instanceof OfferServiceError ? error : new OfferServiceError("OFFER_CREATE_FAILED");
+    console.warn(JSON.stringify({ scope: "visitor_offer", event: "start_rejected", code: serviceError.code }));
+    return Response.json({ ok: false, errorCode: serviceError.code, error: "Your offer is being prepared. Please retry.", serverNow }, {
+      status: serviceError.status, headers: { "Cache-Control": "no-store", "Retry-After": String(serviceError.retryAfter) },
     });
   }
 };

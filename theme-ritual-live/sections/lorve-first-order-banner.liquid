@@ -1,0 +1,47 @@
+{%- liquid
+  assign campaign = metaobjects['app--422487326721--offer_campaign']['current-first-order-offer']
+  assign campaign_active = false
+  if campaign != blank and campaign.status.value == 'ACTIVE'
+    assign campaign_active = true
+  endif
+-%}
+
+{%- if campaign_active or request.design_mode -%}
+  <aside class="lorve-first-order-banner" aria-label="First order promotion">
+    <a class="lorve-first-order-banner__link" href="{{ routes.account_login_url }}">
+      <span class="lorve-first-order-banner__kicker">NEW CUSTOMER OFFER</span>
+      <strong>{{ campaign.name.value | default: 'FIRST ORDER $1' | escape }}</strong>
+      <span class="lorve-first-order-banner__copy">Sign in to unlock one eligible item at the special first-order price.</span>
+      <span class="lorve-first-order-banner__cta">UNLOCK OFFER <span aria-hidden="true">→</span></span>
+    </a>
+  </aside>
+{%- endif -%}
+
+{% stylesheet %}
+  .shopify-section:has(> .lorve-first-order-banner) { position: absolute; inset: var(--header-height, 64px) 0 auto; z-index: 4; width: 100%; background: transparent; }
+  .lorve-first-order-banner { position: relative; z-index: 4; width: 100%; background: #d9ae3b; color: #0b0b0b; }
+  .lorve-first-order-banner__link { display: grid; grid-template-columns: auto auto minmax(240px, 1fr) auto; align-items: center; gap: 18px; min-height: 66px; padding: 11px max(24px, calc((100vw - 1344px) / 2)); color: inherit; text-decoration: none; }
+  .lorve-first-order-banner__kicker { padding: 7px 10px; background: #0b0b0b; color: #fff; font-family: Wallpoet, sans-serif; font-size: 10px; letter-spacing: .09em; }
+  .lorve-first-order-banner strong { font-size: 20px; letter-spacing: .02em; }
+  .lorve-first-order-banner__copy { font-size: 12px; line-height: 1.4; }
+  .lorve-first-order-banner__cta { border-bottom: 1px solid; font-family: Wallpoet, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .05em; }
+  body:has(.lorve-first-order-banner) #header-component { --color-transparent-text: #111111; --color-transparent-text-rgb: 17 17 17; }
+  body:has(.lorve-first-order-banner) #header-component .menu-list__link,
+  body:has(.lorve-first-order-banner) #header-component .header-actions__action,
+  body:has(.lorve-first-order-banner) #header-component .header__icon { color: #111 !important; }
+  @media (max-width: 749px) {
+    .shopify-section:has(> .lorve-first-order-banner) { inset-block-start: var(--header-height, 58px); }
+    .lorve-first-order-banner__link { grid-template-columns: auto 1fr auto; gap: 9px; min-height: 58px; padding: 9px 14px; }
+    .lorve-first-order-banner strong { font-size: 15px; }
+    .lorve-first-order-banner__copy { display: none; }
+    .lorve-first-order-banner__cta { font-size: 9px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LORVE First Order Banner",
+  "settings": [],
+  "presets": [{ "name": "LORVE First Order Banner" }]
+}
+{% endschema %}

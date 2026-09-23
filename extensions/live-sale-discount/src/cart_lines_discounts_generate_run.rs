@@ -12,6 +12,8 @@ struct LiveSaleConfig {
     message: Option<String>,
     percentage_message: Option<String>,
     eligibility_type: Option<String>,
+    bundle_discount_percent: f64,
+    bundle_message: Option<String>,
 }
 
 fn parse_config(value: &JsonValue) -> LiveSaleConfig {
@@ -74,6 +76,14 @@ fn parse_config(value: &JsonValue) -> LiveSaleConfig {
         Some(JsonValue::String(value)) => Some(value.clone()),
         _ => None,
     };
+    let bundle_discount_percent = match object.get("bundleDiscountPercent") {
+        Some(JsonValue::Number(value)) => *value,
+        _ => 0.0,
+    };
+    let bundle_message = match object.get("bundleMessage") {
+        Some(JsonValue::String(value)) => Some(value.clone()),
+        _ => None,
+    };
     LiveSaleConfig {
         fixed_price_variant_ids,
         percentage_variant_ids,
@@ -83,6 +93,8 @@ fn parse_config(value: &JsonValue) -> LiveSaleConfig {
         message,
         percentage_message,
         eligibility_type,
+        bundle_discount_percent,
+        bundle_message,
     }
 }
 
@@ -113,8 +125,9 @@ fn cart_lines_discounts_generate_run(
             return Ok(schema::CartLinesDiscountsGenerateRunResult { operations: vec![] });
         }
     }
-    if (config.fixed_price_variant_ids.is_empty() && config.percentage_variant_ids.is_empty())
-        || (config.discount_percent <= 0.0 && config.fixed_price.is_none())
+    if ((config.fixed_price_variant_ids.is_empty() && config.percentage_variant_ids.is_empty())
+        || (config.discount_percent <= 0.0 && config.fixed_price.is_none()))
+        && config.bundle_discount_percent <= 0.0
     {
         return Ok(schema::CartLinesDiscountsGenerateRunResult { operations: vec![] });
     }
@@ -127,6 +140,36 @@ fn cart_lines_discounts_generate_run(
         .or(config.message)
         .unwrap_or_else(|| "LORVE LIVE SALE".to_string());
     let mut candidates = vec![];
+
+    if config.bundle_discount_percent > 0.0 {
+        let mut bundle_lines = input
+            .cart()
+            .lines()
+            .iter()
+            .filter(|line| line.bundle().is_some_and(|attribute| {
+                attribute.value().is_some_and(|value| !value.is_empty())
+            }))
+            .collect::<Vec<_>>();
+        let bundle_quantity: i32 = bundle_lines.iter().map(|line| *line.quantity()).sum();
+        if bundle_quantity >= 2 {
+            bundle_lines.sort_by(|left, right| {
+                left.cost().amount_per_quantity().amount().as_f64()
+                    .total_cmp(&right.cost().amount_per_quantity().amount().as_f64())
+            });
+            let discounted_line = bundle_lines[0];
+            candidates.push(schema::ProductDiscountCandidate {
+                targets: vec![schema::ProductDiscountCandidateTarget::CartLine(
+                    schema::CartLineTarget { id: discounted_line.id().clone(), quantity: Some(1) },
+                )],
+                message: Some(config.bundle_message.clone().unwrap_or_else(|| "BUILD YOUR STACK · 15% OFF".to_string())),
+                value: schema::ProductDiscountCandidateValue::Percentage(schema::Percentage {
+                    value: Decimal(config.bundle_discount_percent),
+                }),
+                associated_discount_code: None,
+                prerequisites: None,
+            });
+        }
+    }
 
     if let Some(fixed_price) = config.fixed_price {
         // Allocate the campaign-wide quantity cap to the highest-value eligible
